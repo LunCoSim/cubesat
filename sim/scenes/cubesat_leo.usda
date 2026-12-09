@@ -41,6 +41,15 @@ def Xform "CubeSatLeo" (
     }
 
 
+    def Scope "Program" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @../scripts/cubesat.rhai@
+        uniform bool lunco:program:realtimeSafe = false
+    }
+
     def Xform "CubeSat" (
         prepend references = @../components/cubesat_3u.usda@</CubeSat3U>
     )
