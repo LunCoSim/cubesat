@@ -17,7 +17,11 @@ def Xform "CubeSatLeo" (
     kind = "assembly"
 )
 {
-    double lunco:time:epochJd = 2461395.5
+    double lunco:time:epochJd = 2461396.0
+    double lunco:anchor:lat = 0.0
+    double lunco:anchor:lon = 0.0
+    double lunco:anchor:height = 550000.0
+    int lunco:anchor:body = 399
 
     def DistantLight "Sun" (
         prepend references = @lunco://lighting/sun.usda@</Sun>
@@ -25,11 +29,17 @@ def Xform "CubeSatLeo" (
     {
     }
 
+    def LunCoEnvironment "Environment"
+    {
+        float lunco:env:exposureEv100 = 14.5
+    }
+
     def "SolarSystem" (
         prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>
     )
     {
     }
+
 
     def Xform "CubeSat" (
         prepend references = @../components/cubesat_3u.usda@</CubeSat3U>
@@ -42,5 +52,15 @@ def Xform "CubeSatLeo" (
         double lunco:orbit:raanDeg = 0
         double lunco:orbit:argPeriapsisDeg = 0
         double lunco:orbit:meanAnomalyDeg = 0
+
+        def Camera "FollowCam" (
+            prepend apiSchemas = ["LunCoCameraAPI"]
+        )
+        {
+            uniform token lunco:cameraRole = "viewport"
+            double3 xformOp:translate = (0.86, -2.45, -3.27)
+            double3 xformOp:rotateXYZ = (36.0, 165.2, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        }
     }
 }

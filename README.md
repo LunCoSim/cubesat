@@ -10,7 +10,7 @@ twin of a CubeSat orbiting Earth".
 | Part | State |
 |---|---|
 | 3U spacecraft (`sim/components/cubesat_3u.usda`) | done, looks not checked yet |
-| Scene with Earth, Sun and CubeSat (`sim/scenes/cubesat_leo.usda`) | loads; the CubeSat flies the core's two-body orbit for now |
+| Scene with Earth, Sun and CubeSat (`sim/scenes/cubesat_leo.usda`) | renders: Earth from 550 km, and a close-up camera on the CubeSat; the CubeSat flies the core's two-body orbit for now |
 | Orbit in Modelica, two-body plus J2, with an eclipse flag (`sim/models/CubeSatOrbit.mo`) | parses; not yet run in LunCoSim or connected to the scene |
 | Power, attitude, ground contact, telemetry, tutorial, tests | not started |
 
@@ -39,6 +39,17 @@ Headless, with the HTTP API on port 4101 (for tests and telemetry):
 Check that the files parse, without a window:
 
     luncosim --validate sim/components/cubesat_3u.usda sim/scenes/cubesat_leo.usda sim/models/CubeSatOrbit.mo
+
+## What you see
+
+The scene opens on Earth seen from 550 km. To see the CubeSat, open the camera
+selector at the top right of the View and choose **FollowCam**: it rides on the
+CubeSat, which is lit by the Sun, with its four panels and antenna.
+
+The scene is anchored at 550 km above Earth (latitude 0, longitude 0) and starts at
+noon UT (JD 2461396.0). A scene authored at midnight UT, or with no site anchor, shows
+only a black screen, because there is no daylight at the anchor. Earth does not yet
+appear behind the CubeSat in FollowCam.
 
 ## The orbit model
 

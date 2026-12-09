@@ -1,0 +1,117 @@
+{
+  "schema_version": 2,
+  "twin_root": "/home/rod/Documents/models/cubesat",
+  "perspective": "sandbox_view",
+  "documents": [
+    {
+      "kind": "usd",
+      "origin": {
+        "File": {
+          "path": "/home/rod/Documents/models/cubesat/sim/scenes/cubesat_leo.usda",
+          "writable": true
+        }
+      },
+      "title": "cubesat_leo",
+      "source": "#usda 1.0\n(\n    defaultPrim = \"CubeSatLeo\"\n    upAxis = \"Y\"\n    metersPerUnit = 1.0\n)\n\n# 3U CubeSat on a sun-synchronous orbit, about 550 km above Earth.\n# a = 6378.137 km + 550 km. i = 97.6 deg is the sun-synchronous inclination for\n# this altitude (rounded); RAAN and the epoch are placeholders until the\n# mission scope task fixes the local time of the ascending node.\n# Core propagation is two-body, so the plane does not precess (LunCoSim task\n# \"Orbit propagation: add J2\").\ndef Xform \"CubeSatLeo\" (\n    doc = \"CubeSat twin: 3U CubeSat in a sun-synchronous orbit around Earth.\"\n    prepend apiSchemas = [\"LunCoEpochAPI\"]\n    kind = \"assembly\"\n)\n{\n    double lunco:time:epochJd = 2461396.0\n    double lunco:anchor:lat = 0.0\n    double lunco:anchor:lon = 0.0\n    double lunco:anchor:height = 550000.0\n    int lunco:anchor:body = 399\n\n    def DistantLight \"Sun\" (\n        prepend references = @lunco://lighting/sun.usda@</Sun>\n    )\n    {\n    }\n\n    def LunCoEnvironment \"Environment\"\n    {\n        float lunco:env:exposureEv100 = 14.5\n    }\n\n    def \"SolarSystem\" (\n        prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>\n    )\n    {\n    }\n\n\n    def Xform \"CubeSat\" (\n        prepend references = @../components/cubesat_3u.usda@</CubeSat3U>\n    )\n    {\n        int lunco:orbit:body = 399\n        double lunco:orbit:semiMajorAxisM = 6928137\n        double lunco:orbit:eccentricity = 0.001\n        double lunco:orbit:inclinationDeg = 97.6\n        double lunco:orbit:raanDeg = 0\n        double lunco:orbit:argPeriapsisDeg = 0\n        double lunco:orbit:meanAnomalyDeg = 0\n\n        def Camera \"FollowCam\" (\n            prepend apiSchemas = [\"LunCoCameraAPI\"]\n        )\n        {\n            uniform token lunco:cameraRole = \"viewport\"\n            double3 xformOp:translate = (0.86, -2.45, -3.27)\n            double3 xformOp:rotateXYZ = (36.0, 165.2, 0.0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n        }\n    }\n}\n",
+      "dirty": false,
+      "id": 128244212921799,
+      "tab_instance": 1,
+      "view_state": {
+        "version": 1,
+        "edit_target": "@root@",
+        "views": [
+          {
+            "id": 1,
+            "settings": {
+              "yaw": 0.6747000217437744,
+              "pitch": 0.44350001215934753,
+              "distance": 7.070000171661377,
+              "target": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "projection": "perspective",
+              "orthographic_scale": 1.0,
+              "auto_frame": true,
+              "mode": "visual",
+              "text_layer": "authored"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "active_document": 0,
+  "docks": {
+    "sandbox_view": {
+      "layout_revision": 0,
+      "dock": {
+        "surfaces": [
+          {
+            "Main": {
+              "nodes": [
+                {
+                  "Leaf": {
+                    "rect": {
+                      "min": {
+                        "x": null,
+                        "y": null
+                      },
+                      "max": {
+                        "x": null,
+                        "y": null
+                      }
+                    },
+                    "viewport": {
+                      "min": {
+                        "x": null,
+                        "y": null
+                      },
+                      "max": {
+                        "x": null,
+                        "y": null
+                      }
+                    },
+                    "tabs": [
+                      {
+                        "Instance": {
+                          "kind": "usd::preview_view",
+                          "instance": 1
+                        }
+                      }
+                    ],
+                    "active": 0,
+                    "scroll": 0.0,
+                    "collapsed": false,
+                    "tab_bar_hidden": false
+                  }
+                }
+              ],
+              "focused_node": 0,
+              "collapsed": false,
+              "collapsed_leaf_count": 0
+            }
+          }
+        ],
+        "focused_surface": 0
+      },
+      "side_browser": [],
+      "side_browser_bottom": [],
+      "center": [],
+      "active_center_tab": 0,
+      "center_has_initial_instances": false,
+      "right_inspector": [],
+      "right_inspector_bottom": [],
+      "bottom": []
+    }
+  },
+  "runtime_surface_layouts": {},
+  "runtime_views": [
+    {
+      "scene_path": "twin://CubeSat/sim/scenes/cubesat_leo.usda",
+      "camera_views": [],
+      "graph_views": []
+    }
+  ]
+}
