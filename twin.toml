@@ -1,0 +1,7 @@
+name = "CubeSat"
+version = "0.1.0"
+description = "A 3U CubeSat in a sun-synchronous orbit around Earth: orbit, sun and eclipse, power, telemetry."
+
+[usd]
+default_scene = "sim/scenes/cubesat_leo.usda"
+scenes = ["sim/scenes/*.usda"]
