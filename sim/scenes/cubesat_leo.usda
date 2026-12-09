@@ -1,0 +1,46 @@
+#usda 1.0
+(
+    defaultPrim = "CubeSatLeo"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+)
+
+# 3U CubeSat on a sun-synchronous orbit, about 550 km above Earth.
+# a = 6378.137 km + 550 km. i = 97.6 deg is the sun-synchronous inclination for
+# this altitude (rounded); RAAN and the epoch are placeholders until the
+# mission scope task fixes the local time of the ascending node.
+# Core propagation is two-body, so the plane does not precess (LunCoSim task
+# "Orbit propagation: add J2").
+def Xform "CubeSatLeo" (
+    doc = "CubeSat twin: 3U CubeSat in a sun-synchronous orbit around Earth."
+    prepend apiSchemas = ["LunCoEpochAPI"]
+    kind = "assembly"
+)
+{
+    double lunco:time:epochJd = 2461395.5
+
+    def DistantLight "Sun" (
+        prepend references = @lunco://lighting/sun.usda@</Sun>
+    )
+    {
+    }
+
+    def "SolarSystem" (
+        prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>
+    )
+    {
+    }
+
+    def Xform "CubeSat" (
+        prepend references = @../components/cubesat_3u.usda@</CubeSat3U>
+    )
+    {
+        int lunco:orbit:body = 399
+        double lunco:orbit:semiMajorAxisM = 6928137
+        double lunco:orbit:eccentricity = 0.001
+        double lunco:orbit:inclinationDeg = 97.6
+        double lunco:orbit:raanDeg = 0
+        double lunco:orbit:argPeriapsisDeg = 0
+        double lunco:orbit:meanAnomalyDeg = 0
+    }
+}

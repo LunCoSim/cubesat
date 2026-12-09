@@ -1,0 +1,72 @@
+#usda 1.0
+(
+    defaultPrim = "CubeSat3U"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+# 3U CubeSat: 10 x 10 x 34 cm bus (CubeSat Design Specification form factor).
+# Body +Y is the long axis. Four deployed solar panels are separate prims so a
+# power model can read their area and normal. Orbit is authored by the scene.
+def Xform "CubeSat3U" (
+    doc = "3U CubeSat with four deployed solar panels and a whip antenna."
+    prepend apiSchemas = ["LunCoCatalogAPI"]
+    kind = "component"
+)
+{
+    uniform bool lunco:spawnable = true
+
+    def Cube "Bus"
+    {
+        double size = 1.0
+        double3 xformOp:scale = (0.1, 0.34, 0.1)
+        uniform token[] xformOpOrder = ["xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.78, 0.78, 0.8)]
+    }
+
+    def Cube "PanelXPlus"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.2, 0, 0)
+        double3 xformOp:scale = (0.3, 0.003, 0.34)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.05, 0.08, 0.35)]
+    }
+
+    def Cube "PanelXMinus"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (-0.2, 0, 0)
+        double3 xformOp:scale = (0.3, 0.003, 0.34)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.05, 0.08, 0.35)]
+    }
+
+    def Cube "PanelZPlus"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0, 0, 0.2)
+        double3 xformOp:scale = (0.34, 0.003, 0.3)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.05, 0.08, 0.35)]
+    }
+
+    def Cube "PanelZMinus"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0, 0, -0.2)
+        double3 xformOp:scale = (0.34, 0.003, 0.3)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.05, 0.08, 0.35)]
+    }
+
+    def Cylinder "Antenna"
+    {
+        double radius = 0.003
+        double height = 0.25
+        token axis = "Y"
+        double3 xformOp:translate = (0, 0.295, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        color3f[] primvars:displayColor = [(0.9, 0.85, 0.3)]
+    }
+}
