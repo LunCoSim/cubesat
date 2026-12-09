@@ -52,15 +52,30 @@ def Xform "CubeSatLeo" (
 
     def Xform "CubeSat" (
         prepend references = @../components/cubesat_3u.usda@</CubeSat3U>
+        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
     )
     {
-        int lunco:orbit:body = 399
-        double lunco:orbit:semiMajorAxisM = 6928137
-        double lunco:orbit:eccentricity = 0.001
-        double lunco:orbit:inclinationDeg = 97.6
-        double lunco:orbit:raanDeg = 0
-        double lunco:orbit:argPeriapsisDeg = 0
-        double lunco:orbit:meanAnomalyDeg = 0
+        # The Modelica orbit model owns the position: a kinematic body takes its
+        # world position from the generic position_x/y/z inputs (no forces).
+        bool physics:rigidBodyEnabled = true
+        bool physics:kinematicEnabled = true
+        custom double inputs:position_x = 0.0
+        double inputs:position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
+        custom double inputs:position_y = 0.0
+        double inputs:position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
+        custom double inputs:position_z = 0.0
+        double inputs:position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
+
+        def Scope "Orbit" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/CubeSatOrbit.mo@
+            custom double outputs:position_x = 0.0
+            custom double outputs:position_y = 0.0
+            custom double outputs:position_z = 0.0
+        }
 
         def Camera "FollowCam" (
             prepend apiSchemas = ["LunCoCameraAPI"]
