@@ -123,6 +123,28 @@ fn show_counts() {
         battery_low: #{ Number: lowest } } }));
 }
 
+// Ground station passes: count them and time the current or the last one.
+fn show_passes() {
+    if is_unattended() { return; }
+    let c = read_ports(find(SAT + "/Comms"), ["in_contact"]).ports[0].value;
+    let jd = clock_snapshot().celestial_epoch_jd;
+    if c == () || jd == () { return; }
+    let now = c > 0.5;
+    if now && !this.contact { this.passes += 1; this.aos = jd; }
+    if !now && this.contact && this.aos != () {
+        this.last_pass = `last ${((jd - this.aos) * 1440.0 * 10.0).round() / 10.0} min`;
+    }
+    this.contact = now;
+    let state = if now {
+        let s = ((jd - this.aos) * 86400.0).to_int();
+        `in contact ${s / 60}:${two(s % 60)}`
+    } else if this.last_pass == "" { "none yet" } else { this.last_pass };
+    if state == this.pass_shown { return; }
+    this.pass_shown = state;
+    check("Pass text", cmd("SetRuntimeUiValues", #{ namespace: "link", values: #{
+        contact: #{ Text: state }, passes: #{ Number: this.passes } } }));
+}
+
 fn set_speed(speed) { check("Sky clock rate", cmd("SetCelestialClock", #{ scale: speed })); }
 fn view(camera) { check("Camera", cmd("SetActiveCamera", #{ name: camera })); }
 
@@ -177,6 +199,12 @@ fn on_start(me, ctx) {
     this.orbit_start = 0;  // readings when this orbit began
     this.lowest = ();      // lowest battery so far, %
     this.counts = "";
+    this.turn_rate = 0.0;  // deg/s told to the power model
+    this.contact = false;  // the ground station sees the CubeSat
+    this.passes = 0;
+    this.aos = ();         // Julian date the current pass began
+    this.last_pass = "";
+    this.pass_shown = "";
     subscribe("runtime.ui.action");
     set_speed(SPEED);
 }
@@ -186,6 +214,7 @@ fn on_tick(me, ctx) {
     if rate != () && rate != this.rate {
         // The battery counts orbit time, so it needs the sky clock's speed.
         write_ports(find(SAT + "/Power"), [["clock_rate", rate]]);
+        write_ports(find(SAT + "/Comms"), [["clock_rate", rate]]);
         this.rate = rate;
     }
     if this.opening >= 0 && !is_unattended() {
@@ -205,6 +234,7 @@ fn on_tick(me, ctx) {
     }
     this.show_clock();
     this.show_counts();
+    this.show_passes();
     let light = read_ports(find(SAT + "/Power"), ["sunlight_percent"]).ports[0].value;
     let light = if light == () { "" } else if light > 99.0 { "sunlight" }
         else if light < 1.0 { "Earth's shadow" } else { "partial shadow" };
@@ -240,7 +270,18 @@ fn on_tick(me, ctx) {
     this.time = now;
     // The first attitude, and one after a jump of the clock, is the goal itself.
     if this.attitude == () || seconds < 0.0 || seconds > 60.0 { this.attitude = goal; }
+    let before = this.attitude;
     this.attitude = turn(this.attitude, goal, SLEW_DEG_S * PI() / 180.0 * seconds);
+    // The reaction wheels' power follows the turn rate (power model input).
+    if seconds > 0.0 {
+        let d = before[0]*this.attitude[0] + before[1]*this.attitude[1] + before[2]*this.attitude[2] + before[3]*this.attitude[3];
+        let d = if d < 0.0 { -d } else { d };
+        let rate = 2.0 * acos(if d > 1.0 { 1.0 } else { d }) * 180.0 / PI() / seconds;
+        if (rate - this.turn_rate).abs() > 0.02 {
+            write_ports(find(SAT + "/Power"), [["turn_rate_deg_s", rate]]);
+            this.turn_rate = rate;
+        }
+    }
     set_local_rotation(find(SAT + "/Body"), this.attitude);
 }
 

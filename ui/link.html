@@ -1,0 +1,32 @@
+<template>
+  <property name="elevation">-</property>
+  <property name="range">-</property>
+  <property name="contact">-</property>
+  <property name="passes">-</property>
+  <property name="stored">-</property>
+  <property name="sent">-</property>
+  <property name="radio">-</property>
+  <property name="wheels">-</property>
+  <property name="temp">-</property>
+  <property name="heater">-</property>
+  <property name="cycles">-</property>
+  <property name="capacity">-</property>
+  <node id="link-panel">
+    <text id="link-title">Link and health</text>
+    <text tag:class="section">Ground station  Svalbard 78 N, mask 5 deg</text>
+    <node tag:class="row"><text tag:class="label">Elevation</text><text tag:class="value">{elevation} deg</text></node>
+    <node tag:class="row"><text tag:class="label">Range</text><text tag:class="value">{range} km</text></node>
+    <node tag:class="row"><text tag:class="label">Pass</text><text tag:class="value">{contact}</text></node>
+    <node tag:class="row"><text tag:class="label">Passes so far</text><text tag:class="value">{passes}</text></node>
+    <text tag:class="section">Data  2 MB a reading, sent at 2 Mbit/s</text>
+    <node tag:class="row"><text tag:class="label">On board</text><text tag:class="value">{stored} MB</text></node>
+    <node tag:class="row"><text tag:class="label">On the ground</text><text tag:class="value">{sent} MB</text></node>
+    <node tag:class="row"><text tag:class="label">Radio</text><text tag:class="value">{radio} W</text></node>
+    <text tag:class="section">Attitude and battery health</text>
+    <node tag:class="row"><text tag:class="label">Wheels, turning</text><text tag:class="value">{wheels} W</text></node>
+    <node tag:class="row"><text tag:class="label">Battery temperature</text><text tag:class="value">{temp} C</text></node>
+    <node tag:class="row"><text tag:class="label">Heater</text><text tag:class="value">{heater} W</text></node>
+    <node tag:class="row"><text tag:class="label">Charge cycles</text><text tag:class="value">{cycles}</text></node>
+    <node tag:class="row"><text tag:class="label">Capacity left</text><text tag:class="value">{capacity} %</text></node>
+  </node>
+</template>

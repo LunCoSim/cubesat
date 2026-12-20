@@ -7,4 +7,12 @@ runtime_ui = "ui/runtime_surfaces.json"
 
 [usd]
 default_scene = "sim/scenes/cubesat_leo.usda"
-scenes = ["sim/scenes/*.usda"]
+scenes = ["sim/scenes/*.usda", "sim/scenes/tests/*.usda"]
+
+# `luncosim test-twin --twin .` runs every case in its own process.
+[verification]
+[[verification.cases]]
+name = "CubeSat::MissionMatchesDesign"
+scene = "sim/scenes/tests/verify_mission.usda"
+script = "sim/scripts/tests/verify_mission.rhai"
+verdict_channel = "CUBESAT_MISSION"

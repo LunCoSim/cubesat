@@ -12,7 +12,10 @@ power and telemetry.
 | Attitude, camera and buttons | `sim/scripts/cubesat.rhai` |
 | Orbit in Modelica: `LunCo.Orbits.SecularOrbit` (two-body plus J2 drift) moves the CubeSat | `sim/scenes/cubesat_leo.usda`, prim `CubeSat/Orbit` |
 | What a flight dynamics console shows, computed from the orbit, in Modelica | `sim/models/CubeSatOrbitInfo.mo` |
-| Two panels: mission and power, orbit | `ui/` |
+| Ground station passes, onboard data and the downlink, in Modelica | `sim/models/CubeSatComms.mo` |
+| Three panels: mission and power, orbit, link and health | `ui/` |
+| Tests: the models in OpenModelica, the mission in the running sim | `sim/models/tests/`, `sim/scenes/tests/`, `sim/scripts/tests/` |
+| Skill: how to state what the model leaves out | `.claude/skills/mission-model-limits/SKILL.md` |
 | Exercise: battery energy during one observation | `sim/models/CubeSatObservation.mo` |
 | First orbit model, integrated two-body plus J2; kept for the workshop, not used by the scene | `sim/models/CubeSatOrbit.mo` |
 
@@ -83,9 +86,17 @@ battery, its lowest value so far and a 20-minute chart with the 20 % limit
 | Orbit and Sun | period, perigee and apogee heights, LTDN (local time at the descending node, how sun-synchronous orbits are quoted), beta angle (the Sun above the orbit plane) and the minutes of eclipse per orbit |
 
 These are the quantities flight dynamics tools (STK, GMAT, FreeFlyer, NASA
-Eyes) put on screen first. Not yet shown: ground station passes (AOS/LOS,
-elevation), the ground track on a map, attitude error and wheel speeds, data
-storage and downlink.
+Eyes) put on screen first.
+
+The **Link and health** panel, under it:
+
+| Group | Values |
+|---|---|
+| Ground station | Svalbard (78 N), the usual station for polar orbits: elevation of the CubeSat above its horizon, range, the pass under way (in contact m:ss) or the length of the last one, passes so far |
+| Data | megabytes on board and on the ground, transmitter power |
+| Attitude and battery health | reaction wheel power while turning, battery temperature, heater power, equivalent full charge cycles, capacity left |
+
+Not yet shown: the ground track on a map, attitude error and wheel momentum.
 
 With nadir pointing the panels face away from Earth, so the power follows the
 Sun's angle: watch the battery chart. Turn the panels to the Sun and they give
@@ -113,6 +124,55 @@ the model's input `sample_interval_s`.
 The battery stores 20 Wh and charges with at most 10 W. Energy is counted in orbit
 time, so the battery is right at every time rate.
 
+The load also counts:
+
+- **Reaction wheels:** 1.5 W at the full turn rate of 2 deg/s, in proportion
+  below it. Holding nadir turns the CubeSat once an orbit, 0.063 deg/s, about
+  0.05 W. A turn to the Sun takes up to 90 s and costs its 1.5 W meanwhile. The
+  twin's program tells the model how fast it is turning (`turn_rate_deg_s`).
+- **Radio:** 6 W while sending (`radio_power_W`, from the link model).
+- **Battery heater:** up to 1.5 W below 5 degC.
+
+The battery temperature is one lump (360 J/K) tied with 0.06 W/K to a structure
+at 20 degC in sunlight and -15 degC in shadow, warmed by 5 % of the battery
+power as losses and by the heater. Ageing: the capacity falls by 20 % over
+5000 equivalent full cycles (charge in and out divided by twice the capacity).
+In an hour that is a few thousandths of a percent, which the panel shows.
+
+**Self-shading.** The cells all lie in one plane, the top of the CubeSat. Only
+the GNSS patch and the Sun sensor stand above it, both 5 mm tall. The body,
+camera and antennas are behind the cells, so they shade only when the Sun is
+behind the panels, when the cells give nothing anyway. A ray test over the
+cells shows the parts above the plane shade them only with the Sun less than
+15 deg above the plane. The worst case is 4 % of the cells with the Sun 2 deg
+above the plane, where the cells give 3.5 % of their full power. That is at
+most 0.15 % of full power, so the model leaves it out. Body-mounted cells or
+tilted wings would need it.
+
+## The link model
+
+`CubeSatComms.mo` puts a station at Svalbard (78.23 N, 15.41 E) on a turning,
+spherical Earth and computes the CubeSat's elevation above the station's
+horizon. Above 5 deg it is in contact. Each camera reading adds 2 MB on board
+(8 GB at most). In contact the radio sends 2 Mbit/s until the storage is empty.
+A polar orbit passes Svalbard on most orbits for up to 10 minutes. Over six
+orbits with a reading every 30 s, 6 passes send about 860 MB, more than the
+camera makes, so the storage stays nearly empty. With a reading every 5 s the
+camera makes 2 MB every 5 s, 2.3 GB an orbit, and the storage fills: try it.
+
+## Tests
+
+- `python3 sim/models/tests/check_models.py`: the orbit, power and link
+  models against known values in OpenModelica (18 checks: elements, LTDN, beta
+  angle, eclipse, loads, readings, battery and temperature, passes and data).
+  Needs `omc`.
+- `luncosim test-twin --twin .`: the Twin's `[verification]` case
+  `CubeSat::MissionMatchesDesign`. It runs the scene at 1000x for five hours of
+  orbit time and checks the running sim: orbit elements and their J2 drift,
+  LTDN, eclipse, a Svalbard pass with data on the ground, nadir pointing (the
+  wheels turn the CubeSat once an orbit), battery above 20 %, its temperature
+  and capacity. The scene is also under Scenarios > Test Scenes.
+
 ## The Modelica orbit model
 
 `sim/models/CubeSatOrbit.mo` is plain Modelica (no imports): position and
@@ -138,7 +198,9 @@ run them.
 - `sim/models/`: Modelica models
 - `sim/scripts/`: the twin's Rhai program
 - `ui/`: the panel on the screen
-- `sim/tests/`: Rhai tests (none yet)
+- `sim/scenes/tests/`, `sim/scripts/tests/`: the verification scene and its observer
+- `sim/models/tests/`: model checks in OpenModelica
+- `.claude/skills/`: agent skills for this twin
 
 ## License
 

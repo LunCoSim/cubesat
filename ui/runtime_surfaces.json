@@ -271,6 +271,114 @@
         "width": 360,
         "height": 652
       }
+    },
+    {
+      "id": "link",
+      "title": "Link and health",
+      "namespace": "link",
+      "template": "ui/link.html",
+      "stylesheet": "ui/cubesat.css",
+      "interactive": false,
+      "draggable": true,
+      "bindings": {
+        "elevation": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "elevation_deg",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "range": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "range_km",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "contact": {
+          "source": "contact"
+        },
+        "passes": {
+          "source": "passes"
+        },
+        "stored": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "stored_MB",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "sent": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "sent_MB",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "radio": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "radio_power_W",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "wheels": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "wheelPower_W",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "temp": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "batteryTemp_degC",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "heater": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "heaterPower_out_W",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "cycles": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "cycles",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "capacity": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "capacity_percent",
+            "decimals": 3,
+            "unit": false
+          }
+        }
+      },
+      "charts": [],
+      "placement": {
+        "mode": "window",
+        "anchor": "top_right",
+        "offset": [
+          -16,
+          772
+        ],
+        "width": 360,
+        "height": 470
+      }
     }
   ]
 }
