@@ -1,0 +1,40 @@
+<template>
+  <property name="altitude">-</property>
+  <property name="speed">-</property>
+  <property name="latitude">-</property>
+  <property name="longitude">-</property>
+  <property name="sma">-</property>
+  <property name="ecc">-</property>
+  <property name="inc">-</property>
+  <property name="raan">-</property>
+  <property name="anomaly">-</property>
+  <property name="arglat">-</property>
+  <property name="period">-</property>
+  <property name="perigee">-</property>
+  <property name="apogee">-</property>
+  <property name="ltdn">-</property>
+  <property name="beta">-</property>
+  <property name="eclipse">-</property>
+  <node id="orbit-panel">
+    <text id="orbit-title">Orbit</text>
+    <text tag:class="section">Position</text>
+    <node tag:class="row"><text tag:class="label">Altitude</text><text tag:class="value">{altitude} km</text></node>
+    <node tag:class="row"><text tag:class="label">Speed</text><text tag:class="value">{speed} km/s</text></node>
+    <node tag:class="row"><text tag:class="label">Latitude</text><text tag:class="value">{latitude} deg</text></node>
+    <node tag:class="row"><text tag:class="label">Longitude</text><text tag:class="value">{longitude} deg</text></node>
+    <text tag:class="section">Elements  osculating, inertial</text>
+    <node tag:class="row"><text tag:class="label">Semi-major axis</text><text tag:class="value">{sma} km</text></node>
+    <node tag:class="row"><text tag:class="label">Eccentricity</text><text tag:class="value">{ecc}</text></node>
+    <node tag:class="row"><text tag:class="label">Inclination</text><text tag:class="value">{inc} deg</text></node>
+    <node tag:class="row"><text tag:class="label">RAAN</text><text tag:class="value">{raan} deg</text></node>
+    <node tag:class="row"><text tag:class="label">True anomaly</text><text tag:class="value">{anomaly} deg</text></node>
+    <node tag:class="row"><text tag:class="label">Arg. of latitude u</text><text tag:class="value">{arglat} deg</text></node>
+    <text tag:class="section">Orbit and Sun</text>
+    <node tag:class="row"><text tag:class="label">Period</text><text tag:class="value">{period} min</text></node>
+    <node tag:class="row"><text tag:class="label">Perigee / apogee</text><text tag:class="value">{perigee} / {apogee} km</text></node>
+    <node tag:class="row"><text tag:class="label">LTDN</text><text tag:class="value">{ltdn}</text></node>
+    <node tag:class="row"><text tag:class="label">Beta angle</text><text tag:class="value">{beta} deg</text></node>
+    <node tag:class="row"><text tag:class="label">Eclipse per orbit</text><text tag:class="value">{eclipse} min</text></node>
+    <chart id="orbit-latitude" tag:ui_chart="latitude" tag:class="chart" />
+  </node>
+</template>

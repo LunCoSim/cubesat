@@ -1,0 +1,276 @@
+{
+  "kind": "lunco.runtime-ui-manifest.v1",
+  "surfaces": [
+    {
+      "id": "cubesat",
+      "title": "CubeSat",
+      "namespace": "cubesat",
+      "template": "ui/cubesat.html",
+      "stylesheet": "ui/cubesat.css",
+      "interactive": true,
+      "draggable": true,
+      "bindings": {
+        "altitude": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "altitude_km",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "light": {
+          "source": "light"
+        },
+        "angle": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "sun_angle_deg",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "solar": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "solarPower_W",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "load": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "loadPower_W",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "battery": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "battery_percent",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "pointing": {
+          "source": "pointing"
+        },
+        "speed": {
+          "source": "speed"
+        },
+        "utc": {
+          "source": "utc"
+        },
+        "met": {
+          "source": "met"
+        },
+        "orbit": {
+          "source": "orbit"
+        },
+        "interval": {
+          "source": "interval"
+        },
+        "readings_orbit": {
+          "source": "readings_orbit"
+        },
+        "readings_total": {
+          "source": "readings_total"
+        },
+        "battery_low": {
+          "source": "battery_low"
+        }
+      },
+      "charts": [
+        {
+          "id": "battery",
+          "window_s": 1200,
+          "series": [
+            {
+              "prim": "/CubeSatLeo/CubeSat/Power",
+              "signal": "battery_percent",
+              "label": "Battery, %",
+              "color": "ok"
+            }
+          ],
+          "reference": {
+            "value": 20,
+            "label": "20 % limit"
+          },
+          "y_min": 0,
+          "y_max": 100
+        }
+      ],
+      "placement": {
+        "mode": "window",
+        "anchor": "top_left",
+        "offset": [
+          16,
+          56
+        ],
+        "width": 380,
+        "height": 760
+      }
+    },
+    {
+      "id": "orbit",
+      "title": "Orbit",
+      "namespace": "orbit",
+      "template": "ui/orbit.html",
+      "stylesheet": "ui/cubesat.css",
+      "interactive": false,
+      "draggable": true,
+      "bindings": {
+        "altitude": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "altitude_km",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "speed": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "speed_km_s",
+            "decimals": 3,
+            "unit": false
+          }
+        },
+        "latitude": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "latitude_deg",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "longitude": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "longitude_deg",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "sma": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "semi_major_axis_km",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "ecc": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "eccentricity",
+            "decimals": 4,
+            "unit": false
+          }
+        },
+        "inc": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "inclination_deg",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "raan": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "raan_deg",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "anomaly": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "true_anomaly_deg",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "arglat": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "arg_latitude_deg",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "period": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "period_min",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "perigee": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "perigee_km",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "apogee": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "apogee_km",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "beta": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "beta_deg",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "eclipse": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "eclipse_min",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "ltdn": {
+          "source": "ltdn"
+        }
+      },
+      "charts": [
+        {
+          "id": "latitude",
+          "window_s": 400,
+          "series": [
+            {
+              "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+              "signal": "latitude_deg",
+              "label": "Latitude, deg",
+              "color": "accent"
+            }
+          ],
+          "y_min": -90,
+          "y_max": 90
+        }
+      ],
+      "placement": {
+        "mode": "window",
+        "anchor": "top_right",
+        "offset": [
+          -16,
+          104
+        ],
+        "width": 360,
+        "height": 652
+      }
+    }
+  ]
+}

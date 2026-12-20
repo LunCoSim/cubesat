@@ -1,0 +1,59 @@
+<template>
+  <property name="utc">-</property>
+  <property name="met">-</property>
+  <property name="altitude">-</property>
+  <property name="light">-</property>
+  <property name="angle">-</property>
+  <property name="solar">-</property>
+  <property name="load">-</property>
+  <property name="battery">-</property>
+  <property name="pointing">-</property>
+  <property name="speed">-</property>
+  <property name="orbit">-</property>
+  <property name="interval">-</property>
+  <property name="readings_orbit">-</property>
+  <property name="readings_total">-</property>
+  <property name="battery_low">-</property>
+  <node id="cubesat-panel">
+    <text id="cubesat-title">CubeSat 3U   SSO 550 km</text>
+    <node tag:class="row"><text tag:class="label">UTC</text><text tag:class="value">{utc}</text></node>
+    <node tag:class="row"><text tag:class="label">Mission time</text><text tag:class="value">{met}</text></node>
+    <node tag:class="row"><text tag:class="label">Orbit</text><text tag:class="value">{orbit}</text></node>
+    <text tag:class="section">Time rate  {speed}x</text>
+    <node tag:class="buttons">
+      <button id="cubesat-slow" on_press="runtime_ui_authored_action" tag:action="cubesat.slow"><text>1x</text></button>
+      <button id="cubesat-normal" on_press="runtime_ui_authored_action" tag:action="cubesat.normal"><text>16x</text></button>
+      <button id="cubesat-fast" on_press="runtime_ui_authored_action" tag:action="cubesat.fast"><text>60x</text></button>
+      <button id="cubesat-faster" on_press="runtime_ui_authored_action" tag:action="cubesat.faster"><text>300x</text></button>
+      <button id="cubesat-fastest" on_press="runtime_ui_authored_action" tag:action="cubesat.fastest"><text>1000x</text></button>
+    </node>
+    <text tag:class="section">View</text>
+    <node tag:class="buttons">
+      <button id="cubesat-follow" on_press="runtime_ui_authored_action" tag:action="cubesat.follow"><text>CubeSat</text></button>
+      <button id="cubesat-orbit" on_press="runtime_ui_authored_action" tag:action="cubesat.orbit"><text>Whole Earth</text></button>
+    </node>
+    <text tag:class="section">Attitude</text>
+    <text tag:class="label-line">{pointing}</text>
+    <node tag:class="buttons">
+      <button id="cubesat-earth" on_press="runtime_ui_authored_action" tag:action="cubesat.earth"><text>Camera to Earth</text></button>
+      <button id="cubesat-sun" on_press="runtime_ui_authored_action" tag:action="cubesat.sun"><text>Panels to Sun</text></button>
+    </node>
+    <text tag:class="section">Camera reading every {interval} s  (6 W for 5 s)</text>
+    <node tag:class="buttons">
+      <button id="cubesat-every5" on_press="runtime_ui_authored_action" tag:action="cubesat.every5"><text>5 s</text></button>
+      <button id="cubesat-every10" on_press="runtime_ui_authored_action" tag:action="cubesat.every10"><text>10 s</text></button>
+      <button id="cubesat-every30" on_press="runtime_ui_authored_action" tag:action="cubesat.every30"><text>30 s</text></button>
+      <button id="cubesat-every60" on_press="runtime_ui_authored_action" tag:action="cubesat.every60"><text>60 s</text></button>
+    </node>
+    <node tag:class="row"><text tag:class="label">Readings this orbit</text><text tag:class="value">{readings_orbit}</text></node>
+    <node tag:class="row"><text tag:class="label">Readings in all</text><text tag:class="value">{readings_total}</text></node>
+    <text tag:class="section">Power</text>
+    <node tag:class="row"><text tag:class="label">Light</text><text tag:class="value">{light}</text></node>
+    <node tag:class="row"><text tag:class="label">Sun to panel normal</text><text tag:class="value">{angle} deg</text></node>
+    <node tag:class="row"><text tag:class="label">Solar power</text><text tag:class="value">{solar} W</text></node>
+    <node tag:class="row"><text tag:class="label">Power used</text><text tag:class="value">{load} W</text></node>
+    <node tag:class="row"><text tag:class="label">Battery</text><text tag:class="value">{battery} %</text></node>
+    <node tag:class="row"><text tag:class="label">Lowest so far</text><text tag:class="value">{battery_low} %</text></node>
+    <chart id="cubesat-battery" tag:ui_chart="battery" tag:class="chart" />
+  </node>
+</template>

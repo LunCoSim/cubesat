@@ -6,67 +6,551 @@
 )
 
 # 3U CubeSat: 10 x 10 x 34 cm bus (CubeSat Design Specification form factor).
-# Body +Y is the long axis. Four deployed solar panels are separate prims so a
-# power model can read their area and normal. Orbit is authored by the scene.
+# The scene owns the orbit on the root prim. "Body" carries the attitude: its +Y
+# end holds the solar panels, its -Y end the sensor's camera.
 def Xform "CubeSat3U" (
-    doc = "3U CubeSat with four deployed solar panels and a whip antenna."
+    doc = "3U CubeSat with four deployed solar panels, a camera and tape antennas."
     prepend apiSchemas = ["LunCoCatalogAPI"]
     kind = "component"
 )
 {
     uniform bool lunco:spawnable = true
 
-    def Cube "Bus"
+    def Scope "Looks"
     {
-        double size = 1.0
-        double3 xformOp:scale = (0.1, 0.34, 0.1)
-        uniform token[] xformOpOrder = ["xformOp:scale"]
-        color3f[] primvars:displayColor = [(0.78, 0.78, 0.8)]
+        def Material "SolarCells" (
+            prepend references = @lunco://materials/vehicle_finishes.usda@</VehicleFinishes/SolarPanel>
+        )
+        {
+            over "Shader"
+            {
+                float inputs:cell_rows = 8
+                float inputs:cell_cols = 2
+                float inputs:cell_gap = 0.006
+                float inputs:bus_width = 0.0015
+                float inputs:border = 0.015
+                float inputs:fingers_per_cell = 10
+                color3f inputs:cell_color = (0.02, 0.045, 0.16)
+            }
+        }
+        def Material "Foil" (
+            prepend references = @lunco://materials/vehicle_finishes.usda@</VehicleFinishes/MliFoil>
+        )
+        {
+        }
+        def Material "Frame" (
+            prepend references = @lunco://materials/vehicle_finishes.usda@</VehicleFinishes/SatinAluminium>
+        )
+        {
+        }
+        def Material "Dark" (
+            prepend references = @lunco://materials/vehicle_finishes.usda@</VehicleFinishes/CarbonComposite>
+        )
+        {
+        }
+        def Material "White" (
+            prepend references = @lunco://materials/vehicle_finishes.usda@</VehicleFinishes/CeramicWhite>
+        )
+        {
+        }
+        def Material "Glass" (
+            prepend references = @lunco://materials/vehicle_finishes.usda@</VehicleFinishes/OpticalGlass>
+        )
+        {
+        }
+        def Material "Gold" (
+            prepend references = @lunco://materials/vehicle_finishes.usda@</VehicleFinishes/FeedPlating>
+        )
+        {
+        }
     }
 
-    def Cube "PanelXPlus"
+    def Xform "Body"
     {
-        double size = 1.0
-        double3 xformOp:translate = (0.2, 0, 0)
-        double3 xformOp:scale = (0.3, 0.003, 0.34)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f[] primvars:displayColor = [(0.05, 0.08, 0.35)]
-    }
+        # Bus: dark core, aluminium rails, gold foil and one white radiator.
+        def Cube "Core" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, 0, 0)
+            double3 xformOp:scale = (0.094, 0.336, 0.094)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Dark>
+        }
 
-    def Cube "PanelXMinus"
-    {
-        double size = 1.0
-        double3 xformOp:translate = (-0.2, 0, 0)
-        double3 xformOp:scale = (0.3, 0.003, 0.34)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f[] primvars:displayColor = [(0.05, 0.08, 0.35)]
-    }
+        def Cube "RailPlusPlus" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0.04575, 0, 0.04575)
+            double3 xformOp:scale = (0.0085, 0.3405, 0.0085)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Frame>
+        }
 
-    def Cube "PanelZPlus"
-    {
-        double size = 1.0
-        double3 xformOp:translate = (0, 0, 0.2)
-        double3 xformOp:scale = (0.34, 0.003, 0.3)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f[] primvars:displayColor = [(0.05, 0.08, 0.35)]
-    }
+        def Cube "RailPlusMinus" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0.04575, 0, -0.04575)
+            double3 xformOp:scale = (0.0085, 0.3405, 0.0085)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Frame>
+        }
 
-    def Cube "PanelZMinus"
-    {
-        double size = 1.0
-        double3 xformOp:translate = (0, 0, -0.2)
-        double3 xformOp:scale = (0.34, 0.003, 0.3)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f[] primvars:displayColor = [(0.05, 0.08, 0.35)]
-    }
+        def Cube "RailMinusPlus" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (-0.04575, 0, 0.04575)
+            double3 xformOp:scale = (0.0085, 0.3405, 0.0085)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Frame>
+        }
 
-    def Cylinder "Antenna"
-    {
-        double radius = 0.003
-        double height = 0.25
-        token axis = "Y"
-        double3 xformOp:translate = (0, 0.295, 0)
-        uniform token[] xformOpOrder = ["xformOp:translate"]
-        color3f[] primvars:displayColor = [(0.9, 0.85, 0.3)]
+        def Cube "RailMinusMinus" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (-0.04575, 0, -0.04575)
+            double3 xformOp:scale = (0.0085, 0.3405, 0.0085)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Frame>
+        }
+
+        def Cube "SkinXPlus1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0.0475, -0.112, 0)
+            double3 xformOp:scale = (0.003, 0.102, 0.08)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Foil>
+        }
+
+        def Cube "SkinXPlus2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0.0475, 0, 0)
+            double3 xformOp:scale = (0.003, 0.11, 0.08)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Dark>
+        }
+
+        def Cube "SkinXPlus3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0.0475, 0.112, 0)
+            double3 xformOp:scale = (0.003, 0.102, 0.08)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Foil>
+        }
+
+        def Cube "SkinXMinus1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (-0.0475, -0.112, 0)
+            double3 xformOp:scale = (0.003, 0.102, 0.08)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Foil>
+        }
+
+        def Cube "SkinXMinus2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (-0.0475, 0, 0)
+            double3 xformOp:scale = (0.003, 0.11, 0.08)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Dark>
+        }
+
+        def Cube "SkinXMinus3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (-0.0475, 0.112, 0)
+            double3 xformOp:scale = (0.003, 0.102, 0.08)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Foil>
+        }
+
+        def Cube "SkinZPlus1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, -0.112, 0.0475)
+            double3 xformOp:scale = (0.08, 0.102, 0.003)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Foil>
+        }
+
+        def Cube "SkinZPlus2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, 0, 0.0475)
+            double3 xformOp:scale = (0.08, 0.11, 0.003)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Dark>
+        }
+
+        def Cube "SkinZPlus3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, 0.112, 0.0475)
+            double3 xformOp:scale = (0.08, 0.102, 0.003)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Foil>
+        }
+
+        def Cube "SkinZMinus1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, -0.112, -0.0475)
+            double3 xformOp:scale = (0.08, 0.102, 0.003)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/White>
+        }
+
+        def Cube "SkinZMinus2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, 0, -0.0475)
+            double3 xformOp:scale = (0.08, 0.11, 0.003)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/White>
+        }
+
+        def Cube "SkinZMinus3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, 0.112, -0.0475)
+            double3 xformOp:scale = (0.08, 0.102, 0.003)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/White>
+        }
+
+        # Earth-facing end: the camera of the sensor.
+        def Cube "SensorPlate" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, -0.1685, 0)
+            double3 xformOp:scale = (0.094, 0.003, 0.094)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Frame>
+        }
+
+        def Cylinder "LensBarrel" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double radius = 0.034
+            double height = 0.031
+            uniform token axis = "Y"
+            double3 xformOp:translate = (0, -0.1855, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            rel material:binding = </CubeSat3U/Looks/Dark>
+        }
+
+        def Cylinder "LensRing" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double radius = 0.036
+            double height = 0.004
+            uniform token axis = "Y"
+            double3 xformOp:translate = (0, -0.2, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            rel material:binding = </CubeSat3U/Looks/Gold>
+        }
+
+        def Cylinder "Lens" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double radius = 0.029
+            double height = 0.002
+            uniform token axis = "Y"
+            double3 xformOp:translate = (0, -0.2025, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            rel material:binding = </CubeSat3U/Looks/Glass>
+        }
+
+        # Sun-facing end: deck with the GNSS antenna and a Sun sensor.
+        def Cube "Deck" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, 0.1685, 0)
+            double3 xformOp:scale = (0.094, 0.003, 0.094)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/Dark>
+        }
+
+        def Cube "GnssAntenna" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0.018, 0.1725, 0.018)
+            double3 xformOp:scale = (0.036, 0.005, 0.036)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            rel material:binding = </CubeSat3U/Looks/White>
+        }
+
+        def Cylinder "SunSensor" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double radius = 0.009
+            double height = 0.005
+            uniform token axis = "Y"
+            double3 xformOp:translate = (-0.024, 0.1725, -0.024)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            rel material:binding = </CubeSat3U/Looks/Glass>
+        }
+
+        # Four deployed panels of 10 x 34 cm, hinged at the Sun-facing edges.
+        # Each panel's cells face +Y of the body.
+        def Xform "PanelXPlus"
+        {
+            double3 xformOp:rotateXYZ = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+
+            def Cylinder "Hinge" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.003
+                double height = 0.08
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0.0535, 0.169, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+                rel material:binding = </CubeSat3U/Looks/Frame>
+            }
+
+            def Cube "Substrate" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.2265, 0.1675, 0)
+                double3 xformOp:scale = (0.34, 0.002, 0.1)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                rel material:binding = </CubeSat3U/Looks/Dark>
+            }
+
+            def Cube "Cells" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.2265, 0.16925, 0)
+                double3 xformOp:scale = (0.336, 0.0015, 0.096)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                rel material:binding = </CubeSat3U/Looks/SolarCells>
+            }
+        }
+
+        def Xform "PanelZMinus"
+        {
+            double3 xformOp:rotateXYZ = (0, 90, 0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+
+            def Cylinder "Hinge" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.003
+                double height = 0.08
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0.0535, 0.169, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+                rel material:binding = </CubeSat3U/Looks/Frame>
+            }
+
+            def Cube "Substrate" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.2265, 0.1675, 0)
+                double3 xformOp:scale = (0.34, 0.002, 0.1)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                rel material:binding = </CubeSat3U/Looks/Dark>
+            }
+
+            def Cube "Cells" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.2265, 0.16925, 0)
+                double3 xformOp:scale = (0.336, 0.0015, 0.096)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                rel material:binding = </CubeSat3U/Looks/SolarCells>
+            }
+        }
+
+        def Xform "PanelXMinus"
+        {
+            double3 xformOp:rotateXYZ = (0, 180, 0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+
+            def Cylinder "Hinge" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.003
+                double height = 0.08
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0.0535, 0.169, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+                rel material:binding = </CubeSat3U/Looks/Frame>
+            }
+
+            def Cube "Substrate" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.2265, 0.1675, 0)
+                double3 xformOp:scale = (0.34, 0.002, 0.1)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                rel material:binding = </CubeSat3U/Looks/Dark>
+            }
+
+            def Cube "Cells" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.2265, 0.16925, 0)
+                double3 xformOp:scale = (0.336, 0.0015, 0.096)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                rel material:binding = </CubeSat3U/Looks/SolarCells>
+            }
+        }
+
+        def Xform "PanelZPlus"
+        {
+            double3 xformOp:rotateXYZ = (0, 270, 0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+
+            def Cylinder "Hinge" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.003
+                double height = 0.08
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0.0535, 0.169, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+                rel material:binding = </CubeSat3U/Looks/Frame>
+            }
+
+            def Cube "Substrate" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.2265, 0.1675, 0)
+                double3 xformOp:scale = (0.34, 0.002, 0.1)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                rel material:binding = </CubeSat3U/Looks/Dark>
+            }
+
+            def Cube "Cells" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.2265, 0.16925, 0)
+                double3 xformOp:scale = (0.336, 0.0015, 0.096)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                rel material:binding = </CubeSat3U/Looks/SolarCells>
+            }
+        }
+
+        # Tape antennas at the Earth-facing end.
+        def Cylinder "AntennaXPlus" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double radius = 0.0014
+            double height = 0.17
+            uniform token axis = "Y"
+            double3 xformOp:translate = (0.1225, -0.2, 0)
+            double3 xformOp:rotateXYZ = (0, 0, 60)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            rel material:binding = </CubeSat3U/Looks/Frame>
+        }
+
+        def Cylinder "AntennaXMinus" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double radius = 0.0014
+            double height = 0.17
+            uniform token axis = "Y"
+            double3 xformOp:translate = (-0.1225, -0.2, 0)
+            double3 xformOp:rotateXYZ = (0, 0, -60)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            rel material:binding = </CubeSat3U/Looks/Frame>
+        }
+
+        def Cylinder "AntennaZPlus" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double radius = 0.0014
+            double height = 0.17
+            uniform token axis = "Y"
+            double3 xformOp:translate = (0, -0.2, 0.1225)
+            double3 xformOp:rotateXYZ = (-60, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            rel material:binding = </CubeSat3U/Looks/Frame>
+        }
+
+        def Cylinder "AntennaZMinus" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            double radius = 0.0014
+            double height = 0.17
+            uniform token axis = "Y"
+            double3 xformOp:translate = (0, -0.2, -0.1225)
+            double3 xformOp:rotateXYZ = (60, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            rel material:binding = </CubeSat3U/Looks/Frame>
+        }
     }
 }

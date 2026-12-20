@@ -6,11 +6,10 @@
 )
 
 # 3U CubeSat on a sun-synchronous orbit, about 550 km above Earth.
-# a = 6378.137 km + 550 km. i = 97.6 deg is the sun-synchronous inclination for
-# this altitude (rounded); RAAN and the epoch are placeholders until the
-# mission scope task fixes the local time of the ascending node.
-# Core propagation is two-body, so the plane does not precess (LunCoSim task
-# "Orbit propagation: add J2").
+# a = 6378.137 km + 550 km; i = 97.6 deg makes the plane follow the Sun.
+# The node sets the local time: 67.5 deg on 21 Dec 2026 crosses the equator at
+# 10:30 going south and 22:30 going north, so every 96-minute orbit has about
+# 34 minutes of eclipse. The scene opens some 17 minutes before one.
 def Xform "CubeSatLeo" (
     doc = "CubeSat twin: 3U CubeSat in a sun-synchronous orbit around Earth."
     prepend apiSchemas = ["LunCoEpochAPI"]
@@ -34,6 +33,19 @@ def Xform "CubeSatLeo" (
         float lunco:env:exposureEv100 = 14.5
     }
 
+    # Soft fill, so faces turned away from the Sun stay readable on a projector.
+    def DomeLight "Fill"
+    {
+        float inputs:intensity = 2500
+        color3f inputs:color = (0.6, 0.72, 1)
+    }
+
+    def Xform "Stars" (
+        prepend references = @lunco://components/environment/starfield_sky.usda@</StarfieldSky>
+    )
+    {
+    }
+
     def "SolarSystem" (
         prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>
     )
@@ -51,25 +63,123 @@ def Xform "CubeSatLeo" (
     }
 
     def Xform "CubeSat" (
+        prepend apiSchemas = ["LunCoOrbitAPI", "LunCoOrbitStateAPI", "LunCoOrbitPathAPI"]
         prepend references = @../components/cubesat_3u.usda@</CubeSat3U>
     )
     {
+        # The orbit is the Modelica model below: two-body motion plus the secular
+        # drift from Earth's flattening (J2), which turns the plane with the Sun.
         int lunco:orbit:body = 399
-        double lunco:orbit:semiMajorAxisM = 6928137
-        double lunco:orbit:eccentricity = 0.001
-        double lunco:orbit:inclinationDeg = 97.6
-        double lunco:orbit:raanDeg = 0
-        double lunco:orbit:argPeriapsisDeg = 0
-        double lunco:orbit:meanAnomalyDeg = 0
+        double outputs:celestial_time_s = 0.0
+        double inputs:orbit_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
+        double inputs:orbit_position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
+        double inputs:orbit_position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
+        double inputs:orbit_position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
+        double inputs:orbit_velocity_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:velocity_x>
+        double inputs:orbit_velocity_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:velocity_y>
+        double inputs:orbit_velocity_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:velocity_z>
 
-        def Camera "FollowCam" (
-            prepend apiSchemas = ["LunCoCameraAPI"]
+        # Elements at the epoch, 21 Dec 2026 12:00 (851126400 s after J2000).
+        def Scope "Orbit" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
         )
         {
-            uniform token lunco:cameraRole = "viewport"
-            double3 xformOp:translate = (0.86, -2.45, -3.27)
-            double3 xformOp:rotateXYZ = (36.0, 165.2, 0.0)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @lunco://models/LunCo/Orbits/SecularOrbit.mo@
+            custom double parameters:semi_major_axis = 6928137.0
+            custom double parameters:eccentricity = 0.001
+            custom double parameters:inclination_deg = 97.6
+            custom double parameters:raan_deg = 67.5
+            custom double parameters:arg_periapsis_deg = 0.0
+            custom double parameters:mean_anomaly_deg = 255.0
+            custom double parameters:epoch_s = 851126400.0
+            double inputs:celestial_time_s.connect = </CubeSatLeo/CubeSat.outputs:celestial_time_s>
+            double outputs:orbit_time_s
+            double outputs:position_x
+            double outputs:position_y
+            double outputs:position_z
+            double outputs:velocity_x
+            double outputs:velocity_y
+            double outputs:velocity_z
         }
+
+        # What a flight dynamics console shows, computed from the orbit's state.
+        def Scope "OrbitInfo" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/CubeSatOrbitInfo.mo@
+            double inputs:celestial_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
+            double inputs:position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
+            double inputs:position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
+            double inputs:position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
+            double inputs:velocity_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:velocity_x>
+            double inputs:velocity_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:velocity_y>
+            double inputs:velocity_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:velocity_z>
+        }
+
+        # Senses where Earth is. The twin's program turns the CubeSat and the
+        # camera with it; the power model uses the distance.
+        def Xform "Surroundings" (
+            prepend references = @lunco://components/environment/probe.usda@</EnvironmentProbe>
+        )
+        {
+            def LunCoSightLine "ToEarth"
+            {
+                rel lunco:sight:target = </CubeSatLeo/SolarSystem/Earth>
+            }
+        }
+
+        # Local axes: +Y is the panel side, -Y the camera side.
+        over "Body" (
+            prepend apiSchemas = ["LunCoFrameAxesAPI"]
+        )
+        {
+            double lunco:frameAxes:lengthM = 0.3
+
+            # Rides on the CubeSat, so the Sun's direction follows its attitude.
+            def Xform "SunSensing" (
+                prepend references = @lunco://components/environment/probe.usda@</EnvironmentProbe>
+            )
+            {
+            }
+        }
+
+        def Scope "Power" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/CubeSatPower.mo@
+            double inputs:clock_rate = 1
+            double inputs:sample_interval_s = 30
+            double inputs:sun_direction_x.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_x>
+            double inputs:sun_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_y>
+            double inputs:sun_direction_z.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_z>
+            double inputs:sun_visibility.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_visibility>
+            double inputs:sun_irradiance.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_irradiance_w_m2>
+            double inputs:earth_distance.connect = </CubeSatLeo/CubeSat/Surroundings/ToEarth.outputs:range_m>
+            double outputs:altitude_km
+            double outputs:sunlight_percent
+            double outputs:sun_angle_deg
+            double outputs:solarPower_W
+            double outputs:loadPower_W
+            double outputs:batteryPower_W
+            double outputs:battery_percent
+            double outputs:measurements
+        }
+    }
+
+    # Looks down on the whole Earth from 20 000 km above the scene's anchor.
+    def Camera "EarthCam" (
+        prepend apiSchemas = ["LunCoCameraAPI"]
+    )
+    {
+        uniform token lunco:cameraRole = "viewport"
+        float focalLength = 24
+        double3 xformOp:translate = (0, 20000000, 0)
+        double3 xformOp:rotateXYZ = (-90, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
     }
 }
