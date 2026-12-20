@@ -1,25 +1,32 @@
 # CubeSat twin
 
-A [LunCoSim](https://github.com/LunCoSim/lunco-sim) digital twin of a 3U CubeSat
-in a sun-synchronous orbit (about 550 km) around Earth: orbit, sun and eclipse,
-power and telemetry.
+A [LunCoSim](https://github.com/LunCoSim/lunco-sim) digital twin of a 3U
+Earth-observation CubeSat in a sun-synchronous orbit (about 550 km): orbit,
+pointing, power, thermal, payload and data, the ground link and battery health,
+each a Modelica model, coupled in one scene and run in real time or up to 1000
+times faster.
 
-| Part | File |
+| Subsystem | Model | What it computes |
+|---|---|---|
+| Orbit | `LunCo.Orbits.SecularOrbit` (prim `CubeSat/Orbit`), `sim/models/CubeSatOrbitInfo.mo` | position and speed, two-body plus J2 drift; elements, LTDN, beta angle, eclipse, drag decay and lifetime |
+| Pointing | `sim/models/CubeSatAttitude.mo` | rigid body, three reaction wheels, quaternion feedback control, magnetorquer unloading, gravity-gradient torque, wheel power |
+| Power | `sim/models/CubeSatPower.mo` | solar array with albedo and temperature, peak power tracker, 2S Li-ion battery (voltage, current, CC/CV charging), every load, low-charge shedding |
+| Thermal | `sim/models/CubeSatThermal.mo` | solar array, structure and battery temperatures from sunlight, albedo, Earth infrared and the electronics; battery heater |
+| Payload | `sim/models/CubeSatPayload.mo` | photos on the day side; size, processing operations, processor time and energy per photo; processor load |
+| Ground link | `sim/models/CubeSatGroundStation.mo` (Svalbard, Troll, Inuvik), `sim/models/CubeSatComms.mo` | station visibility and S-band link budget per station; the radio sends to the best one; storage and the data budget |
+| Health | `sim/models/CubeSatPower.mo` | equivalent charge cycles and capacity fade, faster when warm |
+
+| Other parts | File |
 |---|---|
 | 3U spacecraft with four deployed panels | `sim/components/cubesat_3u.usda` |
-| Scene: Earth, Sun, stars, the CubeSat on its orbit | `sim/scenes/cubesat_leo.usda` |
-| Solar power, loads and battery, in Modelica | `sim/models/CubeSatPower.mo` |
-| Attitude, camera and buttons | `sim/scripts/cubesat.rhai` |
-| Orbit in Modelica: `LunCo.Orbits.SecularOrbit` (two-body plus J2 drift) moves the CubeSat | `sim/scenes/cubesat_leo.usda`, prim `CubeSat/Orbit` |
-| What a flight dynamics console shows, computed from the orbit, in Modelica | `sim/models/CubeSatOrbitInfo.mo` |
-| Ground station passes, onboard data and the downlink, in Modelica | `sim/models/CubeSatComms.mo` |
-| Three panels: mission and power, orbit, link and health | `ui/` |
-| Tests: the models in OpenModelica, the mission in the running sim | `sim/models/tests/`, `sim/scenes/tests/`, `sim/scripts/tests/` |
-| Skill: how to state what the model leaves out | `.claude/skills/mission-model-limits/SKILL.md` |
+| Scene: Earth, Sun, stars, the CubeSat and its models, wired together | `sim/scenes/cubesat_leo.usda` |
+| Subsystem diagram (Systems view, named view "CubeSat subsystems") | `sim/scenes/cubesat_leo.lunco-view.toml` |
+| Guidance (where to point), camera, buttons | `sim/scripts/cubesat.rhai` |
+| Four panels: mission and power, payload and data, orbit, stations, thermal and attitude | `ui/` |
+| Tests: the whole twin, run headless at 1000x, checked in Rhai | `sim/scenes/tests/`, `sim/scripts/tests/` |
+| Skill: how to state what the model leaves out | `skills/mission-model-limits/SKILL.md` |
 | Exercise: battery energy during one observation | `sim/models/CubeSatObservation.mo` |
 | First orbit model, integrated two-body plus J2; kept for the workshop, not used by the scene | `sim/models/CubeSatOrbit.mo` |
-
-Not started: ground contact, telemetry download, a tutorial and scene tests.
 
 ## Run it in LunCoSim
 
@@ -47,7 +54,7 @@ Headless, with the HTTP API on port 4101 (for tests and telemetry):
 
 Check that the files parse, without a window:
 
-    luncosim --validate sim/components/cubesat_3u.usda sim/scenes/cubesat_leo.usda sim/models/CubeSatOrbit.mo sim/models/CubeSatPower.mo sim/models/CubeSatOrbitInfo.mo
+    luncosim --validate sim/components/cubesat_3u.usda sim/scenes/cubesat_leo.usda sim/models/*.mo
 
 ## What you see
 
@@ -60,22 +67,28 @@ the camera looks along -Y.
 observation satellite: the camera (-Y) looks straight down and X stays on the
 orbit normal, so the CubeSat turns about X once per orbit (0.063 deg/s) and
 keeps the same face to Earth. "Panels to Sun" turns the panels' normal (+Y) to
-the Sun for the most power, the mode a CubeSat uses to charge. Turns between
-the two go about one axis at 2 deg/s of orbit time at most, about what the
-reaction wheels of a 3U CubeSat manage.
+the Sun for the most power, the mode a CubeSat uses to charge. The twin's
+program only says where to point; the attitude model's reaction wheels turn the
+body there, at 2 deg/s at most, and the Body follows the model.
 
-**Mission panel** (left): UTC, mission time, orbit number, time rate, the
-views, the attitude modes and the power: light, the Sun's angle to the panels'
-normal, solar power, power used, the readings taken this orbit and in all, the
-battery, its lowest value so far and a 20-minute chart with the 20 % limit
-(at 60x the chart holds about 12 orbits).
+**Mission panel** (left, top): UTC, mission time, orbit number, time rate, the
+views, the attitude modes, the photo interval, photos this orbit and in all,
+and the power: light, the Sun's angle to the panels' normal, solar power, cell
+efficiency, power used, the battery, its voltage and current, its lowest value
+so far and a 20-minute chart with the 20 % limit.
 
 | Button | Effect |
 |---|---|
 | 1x ... 1000x | speed of the orbit; it starts at 16x, one orbit in 6 minutes; at 1000x one orbit takes 6 s |
 | CubeSat / Whole Earth | fly with the CubeSat, or orbit Earth from 20 000 km: drag to turn, scroll to zoom; the CubeSat is the ringed dot on its orbit |
 | Camera to Earth / Panels to Sun | nadir pointing, or the panels to the Sun |
-| 5 s / 10 s / 30 s / 60 s | time between camera readings; each takes 6 W for 5 s, so the average load is 10 / 7 / 5 / 4.5 W |
+| 5 s / 10 s / 30 s / 60 s | time between photos on the day side; at 5 s the payload makes four times what the stations can take |
+
+**Payload and data** (left, below): one photo's size from the sensor and
+compressed, its processing in operations, processor time and energy; the
+processor's load; the data budget: data made per day, what the three stations
+can take per day, the downlink rate that needs, the time with a station in
+view, data on board and on the ground, and data lost to a full store.
 
 **Orbit panel** (right), from `CubeSatOrbitInfo.mo`:
 
@@ -84,23 +97,26 @@ battery, its lowest value so far and a 20-minute chart with the 20 % limit
 | Position | altitude, inertial speed, latitude and longitude under the CubeSat, a chart of the latitude (the ground track's swing between the poles) |
 | Elements | osculating semi-major axis, eccentricity, inclination, RAAN, true anomaly and the argument of latitude u (the angle from the ascending node, the useful one for a near-circular orbit) |
 | Orbit and Sun | period, perigee and apogee heights, LTDN (local time at the descending node, how sun-synchronous orbits are quoted), beta angle (the Sun above the orbit plane) and the minutes of eclipse per orbit |
+| Drag | orbit decay per day and the lifetime it gives, at mean solar activity |
 
 These are the quantities flight dynamics tools (STK, GMAT, FreeFlyer, NASA
 Eyes) put on screen first.
 
-The **Link and health** panel, under it:
+**Stations, thermal and attitude** (right, below): elevation and link rate at
+Svalbard, Troll and Inuvik, the pass under way (station and m:ss) or the length
+of the last one, passes so far, the rate in use and the radio's power; the
+solar array, structure and battery temperatures and the heater; pointing error,
+turn rate, wheel momentum and the wheels' and coils' power; charge cycles and
+capacity left.
 
-| Group | Values |
-|---|---|
-| Ground station | Svalbard (78 N), the usual station for polar orbits: elevation of the CubeSat above its horizon, range, the pass under way (in contact m:ss) or the length of the last one, passes so far |
-| Data | megabytes on board and on the ground, transmitter power |
-| Attitude and battery health | reaction wheel power while turning, battery temperature, heater power, equivalent full charge cycles, capacity left |
-
-Not yet shown: the ground track on a map, attitude error and wheel momentum.
+**Systems view** (the Systems button at the top right): the subsystem diagram.
+Open the CubeSat and pick the named view "CubeSat subsystems": orbit, attitude,
+power, payload, thermal, the three stations and the radio, with every
+connection between them as the scene wires it.
 
 With nadir pointing the panels face away from Earth, so the power follows the
 Sun's angle: watch the battery chart. Turn the panels to the Sun and they give
-their full 45 W. In Earth's shadow the power is zero and the battery carries the
+about 40 W, over 50 W while they are still cold from the eclipse. In Earth's shadow the power is zero and the battery carries the
 loads.
 
 ## The orbit
@@ -113,31 +129,38 @@ The Modelica model `LunCo.Orbits.SecularOrbit` from LunCoSim's library computes
 it: two-body motion plus the secular drift from J2, which turns the node about
 1 deg a day, with the Sun. It is analytic, so it is exact at any time rate.
 
-## The power model
+## Pointing
 
-`CubeSatPower.mo` is plain Modelica. The panels have 0.136 m2 with 85 % covered
-by cells of 28 % efficiency. Their power is proportional to the sunlight, the part of the Sun
-that Earth does not cover and the cosine of the angle to the Sun. The electronics
-use 4 W all the time and the camera 6 W for 5 s per reading; a reading every 30 s,
-the start value, is 5 W on average. The panel's buttons set the interval through
-the model's input `sample_interval_s`.
-The battery stores 20 Wh and charges with at most 10 W. Energy is counted in orbit
-time, so the battery is right at every time rate.
+`CubeSatAttitude.mo`. Inertia 0.055 / 0.030 / 0.055 kg m2 (4 kg, panels
+deployed). Three reaction wheels on the body axes, 2 mN m and 20 mN m s each
+(about 8000 rpm at full momentum). The controller is a rate-limited quaternion
+feedback loop (Wie, *Space Vehicle Dynamics and Control*, ch. 7): the rotation
+error asks for a body rate, at most 2 deg/s, and the rate error asks for a
+torque, with the gyroscopic term cancelled; the torque is scaled down to the
+wheels' limit, and a full wheel cannot push further. Magnetorquers pull the
+stored momentum out (5 uN m at most). Gravity gradient acts on the body. Wheel
+power: 0.18 W idle each, plus torque times wheel speed over a 60 % efficient
+motor. In nadir pointing the error is 0.2 deg: the goal turns once an orbit and
+the loop lags it by rate / gain; in Sun pointing it is zero.
 
-The load also counts:
+Left out: sensor noise and the estimator (attitude is known exactly), the
+magnetic field's direction (the coils can torque along any axis here),
+aerodynamic and solar torques (below 1e-8 N m at 550 km).
 
-- **Reaction wheels:** 1.5 W at the full turn rate of 2 deg/s, in proportion
-  below it. Holding nadir turns the CubeSat once an orbit, 0.063 deg/s, about
-  0.05 W. A turn to the Sun takes up to 90 s and costs its 1.5 W meanwhile. The
-  twin's program tells the model how fast it is turning (`turn_rate_deg_s`).
-- **Radio:** 6 W while sending (`radio_power_W`, from the link model).
-- **Battery heater:** up to 1.5 W below 5 degC.
+## Power
 
-The battery temperature is one lump (360 J/K) tied with 0.06 W/K to a structure
-at 20 degC in sunlight and -15 degC in shadow, warmed by 5 % of the battery
-power as losses and by the heater. Ageing: the capacity falls by 20 % over
-5000 equivalent full cycles (charge in and out divided by twice the capacity).
-In an hour that is a few thousandths of a percent, which the panel shows.
+`CubeSatPower.mo`. Four panels of 0.136 m2, 85 % covered by triple-junction
+cells of 29.5 % at 28 degC, losing 0.24 % a kelvin; cover glass and wiring
+keep 93 %. Sunlight, the part of the Sun Earth does not hide, and the light
+Earth reflects onto the cells when they see it. A peak power tracker (94 %)
+feeds the bus; converters (90 %) feed the loads. Battery: two 18650 Li-ion
+cells in series, 2.9 Ah, open-circuit voltage from the charge, internal
+resistance rising in the cold, charged at 1.45 A until 4.2 V a cell and then at
+falling current. Loads: 4 W bus (flight computer, power board, receiver,
+sensors), the payload's photos, the wheels and coils, the radio (6 W while
+sending) and the battery heater. Below 20 % charge the payload and the radio
+are shed, all of them at 15 %. Energy is counted in orbit time, so it is right
+at every time rate.
 
 **Self-shading.** The cells all lie in one plane, the top of the CubeSat. Only
 the GNSS patch and the Sun sensor stand above it, both 5 mm tall. The body,
@@ -149,29 +172,66 @@ above the plane, where the cells give 3.5 % of their full power. That is at
 most 0.15 % of full power, so the model leaves it out. Body-mounted cells or
 tilted wings would need it.
 
-## The link model
+**Health.** Ageing counts equivalent full cycles (charge in and out over twice
+the capacity); the capacity falls 20 % over 5000 of them, faster above 25 degC.
+A day is about four cycles and a few thousandths of a percent.
 
-`CubeSatComms.mo` puts a station at Svalbard (78.23 N, 15.41 E) on a turning,
-spherical Earth and computes the CubeSat's elevation above the station's
-horizon. Above 5 deg it is in contact. Each camera reading adds 2 MB on board
-(8 GB at most). In contact the radio sends 2 Mbit/s until the storage is empty.
-A polar orbit passes Svalbard on most orbits for up to 10 minutes. Over six
-orbits with a reading every 30 s, 6 passes send about 860 MB, more than the
-camera makes, so the storage stays nearly empty. With a reading every 5 s the
-camera makes 2 MB every 5 s, 2.3 GB an orbit, and the storage fills: try it.
+## Thermal
+
+`CubeSatThermal.mo`, three nodes. The solar array (270 J/K) takes sunlight on
+its cells (absorptance 0.91) and Earth's infrared and albedo on its back, and
+radiates from both sides; the power it delivers leaves it. The structure (3200
+J/K) takes the electronics' heat and radiates from its faces; the battery
+(150 J/K) sits inside it with its own losses and a 1.5 W heater below 5 degC.
+View factors to Earth follow the face's angle to nadir (within 0.03 of the
+exact integral from 400 to 700 km). Over a day in nadir pointing: array -55 to
+70 degC, structure 7 to 26 degC, battery 12 to 24 degC.
+
+## Payload and data
+
+`CubeSatPayload.mo`. A 2048 x 2048, four-band, 12-bit camera: 25.2 MB a photo.
+Photos are taken only with the Sun 10 deg or more above the ground below, every
+sample interval. The flight computer (2 G operations a second, dual Cortex-A9
+class) corrects, screens for cloud and compresses each photo: 150 operations a
+sample, 2.5 G operations, 1.26 s; half the photos are dropped as cloudy and the
+rest stored at 3.5 : 1, 7.2 MB. Camera 6 W for 5 s plus 2.5 W while
+processing: 33 J a photo. At one photo every 30 s that is about 1270 photos and
+4.6 GB a day, an average downlink need of 420 kbit/s.
+
+## Ground link
+
+`CubeSatGroundStation.mo`, one per station: SvalSat (Svalbard, 78 N), TrollSat
+(Antarctica, 72 S) and Inuvik (Canada, 68 N), the polar sites used for
+sun-synchronous missions. Each station sits on the WGS84 ellipsoid turning with
+Earth and computes the CubeSat's elevation (mask 5 deg) and an S-band link
+budget: 1 W through a 6.5 dBi patch on the camera side, free-space and
+atmospheric loss, a 3.7 m dish (G/T 11 dB/K), QPSK rate 1/2 with 3 dB margin.
+The radio picks the highest of its rates, 0.25 to 4 Mbit/s, the link supports.
+
+`CubeSatComms.mo`: the radio sends to the station with the best rate, while
+there is data and the battery allows it; 8 GB of storage. Over a day: about 14
+Svalbard, 12 Troll and 11 Inuvik passes, a station in view 20 % of the time,
+and the three could take 6.9 GB, half again what the payload makes. With a photo
+every 5 s the payload makes 27 GB a day, the store fills in hours and photos
+are lost: the network, not the camera, sets how much the mission can return.
 
 ## Tests
 
-- `python3 sim/models/tests/check_models.py`: the orbit, power and link
-  models against known values in OpenModelica (18 checks: elements, LTDN, beta
-  angle, eclipse, loads, readings, battery and temperature, passes and data).
-  Needs `omc`.
-- `luncosim test-twin --twin .`: the Twin's `[verification]` case
-  `CubeSat::MissionMatchesDesign`. It runs the scene at 1000x for five hours of
-  orbit time and checks the running sim: orbit elements and their J2 drift,
-  LTDN, eclipse, a Svalbard pass with data on the ground, nadir pointing (the
-  wheels turn the CubeSat once an orbit), battery above 20 %, its temperature
-  and capacity. The scene is also under Scenarios > Test Scenes.
+`luncosim test-twin --twin .` runs the Twin's `[verification]` cases, each in
+its own process, headless, at 1000x. Each checks the models while they run
+together in the twin, and names the value it saw:
+
+- `CubeSat::MissionMatchesDesign` flies one day with the camera to Earth and a
+  photo every 30 s: orbit elements, J2 drift, LTDN, eclipse and drag; pointing
+  error, turn rate and wheel momentum; battery charge, voltage and charge
+  current; array, structure and battery temperatures; photo size, processing
+  and energy; passes at each station; the data budget; charge cycles and
+  capacity.
+- `CubeSat::LimitsShowUp` uses the panel's actions as a user would: panels to
+  the Sun for three orbits (more power, the antenna turned away), then a photo
+  every 5 s for a day (the store fills and photos are lost, the battery holds).
+
+Both scenes are also under Scenarios > Test Scenes.
 
 ## The Modelica orbit model
 
@@ -197,10 +257,9 @@ run them.
 - `sim/components/`: the CubeSat and its parts
 - `sim/models/`: Modelica models
 - `sim/scripts/`: the twin's Rhai program
-- `ui/`: the panel on the screen
-- `sim/scenes/tests/`, `sim/scripts/tests/`: the verification scene and its observer
-- `sim/models/tests/`: model checks in OpenModelica
-- `.claude/skills/`: agent skills for this twin
+- `ui/`: the panels on the screen
+- `sim/scenes/tests/`, `sim/scripts/tests/`: the verification scenes and their observers
+- `skills/`: agent skills for this twin
 
 ## License
 

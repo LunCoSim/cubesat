@@ -1,14 +1,12 @@
 // @timing presentation
-// The CubeSat's attitude, the camera and the buttons of the twin's panel.
-// The orbit is authored in the scene; power and battery are CubeSatPower.mo.
+// Guidance (where the CubeSat points), the camera and the buttons of the
+// twin's panel. The orbit, attitude control, power, payload, thermal, ground
+// stations and radio are Modelica models in sim/models, wired in the scene.
 const SPEED = 16.0;
 const SAT = "/CubeSatLeo/CubeSat";
 // The follow camera: 2.3 m off, a little above and to the side, horizon level.
 const FRAMING = #{ mode: "stabilized", distance_m: 2.3, height_m: 0.0, yaw_rad: 0.6, pitch_rad: -0.3 };
 const EPOCH_JD = 2461396.0;   // start of the mission, 21 Dec 2026 12:00 TDB
-// Fastest turn of the attitude control, degrees per second of orbit time: what
-// the reaction wheels of a 3U CubeSat manage. Turns go about one axis.
-const SLEW_DEG_S = 2.0;
 
 // Quaternion [x, y, z, w] of the frame whose axes are the unit vectors x, y, z.
 fn frame(x, y, z) {
@@ -33,23 +31,6 @@ fn frame(x, y, z) {
 fn pointing(up, side) {
     let x = vnorm(vsub(side, vscale(up, vdot(side, up))));
     frame(x, up, vcross(x, up))
-}
-
-// Turn quaternion `a` towards `b` by at most `step` radians, about the one
-// axis that joins them, the short way round.
-fn turn(a, b, step) {
-    let d = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
-    let sign = if d < 0.0 { -1.0 } else { 1.0 };
-    let d = if sign * d > 1.0 { 1.0 } else { sign * d };
-    let angle = 2.0 * acos(d);
-    if angle <= step || angle < 1.0e-6 { return b; }
-    let half = angle / 2.0;
-    let wa = sin(half - step / 2.0) / sin(half);
-    let wb = sign * sin(step / 2.0) / sin(half);
-    let q = [];
-    for i in 0..4 { q.push(a[i] * wa + b[i] * wb); }
-    let n = sqrt(q[0]*q[0] + q[1]*q[1] + q[2]*q[2] + q[3]*q[3]);
-    [q[0]/n, q[1]/n, q[2]/n, q[3]/n]
 }
 
 fn direction(prim, names) {
@@ -97,9 +78,9 @@ fn show_clock() {
     check("Orbit text", cmd("SetRuntimeUiValues", #{ namespace: "orbit", values: #{ ltdn: #{ Text: ltdn } } }));
 }
 
-// Seconds between camera readings: the sensor takes 6 W for 5 s each time.
+// Seconds between camera images (the payload model prices each one).
 fn set_interval(seconds) {
-    write_ports(find(SAT + "/Power"), [["sample_interval_s", seconds]]);
+    write_ports(find(SAT + "/Payload"), [["sample_interval_s", seconds]]);
     this.interval = seconds;
     this.shown = "";
 }
@@ -108,7 +89,8 @@ fn set_interval(seconds) {
 fn show_counts() {
     if is_unattended() { return; }
     let p = #{};
-    for port in read_ports(find(SAT + "/Power"), ["measurements", "battery_percent"]).ports { p[port.name] = port.value; }
+    for port in read_ports(find(SAT + "/Power"), ["battery_percent"]).ports { p[port.name] = port.value; }
+    for port in read_ports(find(SAT + "/Payload"), ["measurements"]).ports { p[port.name] = port.value; }
     let orbit = read_ports(find(SAT + "/OrbitInfo"), ["orbit_number"]).ports[0].value;
     if p.measurements == () || p.battery_percent == () || orbit == () { return; }
     let total = p.measurements.floor().to_int();
@@ -126,7 +108,11 @@ fn show_counts() {
 // Ground station passes: count them and time the current or the last one.
 fn show_passes() {
     if is_unattended() { return; }
-    let c = read_ports(find(SAT + "/Comms"), ["in_contact"]).ports[0].value;
+    let c = #{};
+    for port in read_ports(find(SAT + "/Comms"), ["in_contact", "station"]).ports { c[port.name] = port.value; }
+    let index = if c.station == () { 0 } else { c.station.round().to_int() };
+    let station = if index >= 1 && index <= 3 { ["", "Svalbard", "Troll", "Inuvik"][index] } else { "in contact" };
+    let c = c.in_contact;
     let jd = clock_snapshot().celestial_epoch_jd;
     if c == () || jd == () { return; }
     let now = c > 0.5;
@@ -137,7 +123,7 @@ fn show_passes() {
     this.contact = now;
     let state = if now {
         let s = ((jd - this.aos) * 86400.0).to_int();
-        `in contact ${s / 60}:${two(s % 60)}`
+        `${station} ${s / 60}:${two(s % 60)}`
     } else if this.last_pass == "" { "none yet" } else { this.last_pass };
     if state == this.pass_shown { return; }
     this.pass_shown = state;
@@ -186,8 +172,6 @@ fn calendar(jd) {
 fn on_start(me, ctx) {
     this.side = ();        // orbit normal, found from the motion of Earth's direction
     this.up = ();
-    this.attitude = ();
-    this.time = ();        // orbit time of the last attitude step, Julian days
     this.rate = ();
     this.target = "earth";  // nadir pointing: the camera looks straight down
     this.shown = "";
@@ -199,7 +183,6 @@ fn on_start(me, ctx) {
     this.orbit_start = 0;  // readings when this orbit began
     this.lowest = ();      // lowest battery so far, %
     this.counts = "";
-    this.turn_rate = 0.0;  // deg/s told to the power model
     this.contact = false;  // the ground station sees the CubeSat
     this.passes = 0;
     this.aos = ();         // Julian date the current pass began
@@ -212,9 +195,8 @@ fn on_start(me, ctx) {
 fn on_tick(me, ctx) {
     let rate = clock_snapshot().celestial_rate;
     if rate != () && rate != this.rate {
-        // The battery counts orbit time, so it needs the sky clock's speed.
-        write_ports(find(SAT + "/Power"), [["clock_rate", rate]]);
-        write_ports(find(SAT + "/Comms"), [["clock_rate", rate]]);
+        // The models integrate orbit time, so they need the sky clock's speed.
+        for name in ["Attitude", "Power", "Payload", "Thermal", "Comms"] { write_ports(find(SAT + "/" + name), [["clock_rate", rate]]); }
         this.rate = rate;
     }
     if this.opening >= 0 && !is_unattended() {
@@ -262,27 +244,15 @@ fn on_tick(me, ctx) {
     }
     if this.side == () { return; }
 
-    // Sun: panels (+Y) to the Sun. Earth: the camera (-Y) straight down, which
-    // turns the CubeSat once per orbit. In both, X stays on the orbit normal.
+    // Guidance. Sun: panels (+Y) to the Sun. Earth: the camera (-Y) straight
+    // down, which turns the CubeSat once per orbit. In both, X stays on the
+    // orbit normal. The attitude model turns the body there with its wheels.
     let goal = pointing(if this.target == "sun" { sun_direction() } else { up }, this.side);
-    let now = clock_snapshot().celestial_epoch_jd;
-    let seconds = if this.time == () || now == () { 0.0 } else { (now - this.time) * 86400.0 };
-    this.time = now;
-    // The first attitude, and one after a jump of the clock, is the goal itself.
-    if this.attitude == () || seconds < 0.0 || seconds > 60.0 { this.attitude = goal; }
-    let before = this.attitude;
-    this.attitude = turn(this.attitude, goal, SLEW_DEG_S * PI() / 180.0 * seconds);
-    // The reaction wheels' power follows the turn rate (power model input).
-    if seconds > 0.0 {
-        let d = before[0]*this.attitude[0] + before[1]*this.attitude[1] + before[2]*this.attitude[2] + before[3]*this.attitude[3];
-        let d = if d < 0.0 { -d } else { d };
-        let rate = 2.0 * acos(if d > 1.0 { 1.0 } else { d }) * 180.0 / PI() / seconds;
-        if (rate - this.turn_rate).abs() > 0.02 {
-            write_ports(find(SAT + "/Power"), [["turn_rate_deg_s", rate]]);
-            this.turn_rate = rate;
-        }
-    }
-    set_local_rotation(find(SAT + "/Body"), this.attitude);
+    write_ports(find(SAT + "/Attitude"), [["goal_x", goal[0]], ["goal_y", goal[1]], ["goal_z", goal[2]], ["goal_w", goal[3]]]);
+    let q = #{};
+    for port in read_ports(find(SAT + "/Attitude"), ["q_x", "q_y", "q_z", "q_w"]).ports { q[port.name] = port.value; }
+    if q.q_x == () || q.q_y == () || q.q_z == () || q.q_w == () { return; }
+    set_local_rotation(find(SAT + "/Body"), [q.q_x, q.q_y, q.q_z, q.q_w]);
 }
 
 fn on_event(me, evt, ctx) {

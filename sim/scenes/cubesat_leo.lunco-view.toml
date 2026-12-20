@@ -1,0 +1,82 @@
+version = 1
+source = "twin://CubeSat/sim/scenes/cubesat_leo.usda"
+
+[views."CubeSat subsystems"]
+scope = "/CubeSatLeo/CubeSat"
+include_descendants = false
+grouping = true
+collapsed_groups = []
+excluded_groups = []
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat#inputs"]
+x = 40.0
+y = 40.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat#outputs"]
+x = 2190.0
+y = 40.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Attitude"]
+x = 470.0
+y = 540.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Body"]
+x = 80.0
+y = 640.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Comms"]
+x = 1330.0
+y = 40.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Inuvik"]
+x = 900.0
+y = 560.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Looks"]
+x = 80.0
+y = 780.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Orbit"]
+x = 470.0
+y = 40.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/OrbitInfo"]
+x = 470.0
+y = 280.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Payload"]
+x = 1330.0
+y = 420.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Power"]
+x = 1760.0
+y = 40.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Surroundings"]
+x = 40.0
+y = 320.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Svalbard"]
+x = 900.0
+y = 40.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Thermal"]
+x = 1760.0
+y = 560.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Troll"]
+x = 900.0
+y = 300.0
+
+[views."CubeSat subsystems".groups]
+
+[views.Overview]
+scope = "/CubeSatLeo"
+include_descendants = false
+grouping = true
+collapsed_groups = []
+excluded_groups = []
+
+[views.Overview.positions]
+
+[views.Overview.groups]

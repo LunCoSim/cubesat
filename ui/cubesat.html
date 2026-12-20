@@ -14,6 +14,9 @@
   <property name="readings_orbit">-</property>
   <property name="readings_total">-</property>
   <property name="battery_low">-</property>
+  <property name="voltage">-</property>
+  <property name="current">-</property>
+  <property name="efficiency">-</property>
   <node id="cubesat-panel">
     <text id="cubesat-title">CubeSat 3U   SSO 550 km</text>
     <node tag:class="row"><text tag:class="label">UTC</text><text tag:class="value">{utc}</text></node>
@@ -38,21 +41,23 @@
       <button id="cubesat-earth" on_press="runtime_ui_authored_action" tag:action="cubesat.earth"><text>Camera to Earth</text></button>
       <button id="cubesat-sun" on_press="runtime_ui_authored_action" tag:action="cubesat.sun"><text>Panels to Sun</text></button>
     </node>
-    <text tag:class="section">Camera reading every {interval} s  (6 W for 5 s)</text>
+    <text tag:class="section">Photo every {interval} s, day side</text>
     <node tag:class="buttons">
       <button id="cubesat-every5" on_press="runtime_ui_authored_action" tag:action="cubesat.every5"><text>5 s</text></button>
       <button id="cubesat-every10" on_press="runtime_ui_authored_action" tag:action="cubesat.every10"><text>10 s</text></button>
       <button id="cubesat-every30" on_press="runtime_ui_authored_action" tag:action="cubesat.every30"><text>30 s</text></button>
       <button id="cubesat-every60" on_press="runtime_ui_authored_action" tag:action="cubesat.every60"><text>60 s</text></button>
     </node>
-    <node tag:class="row"><text tag:class="label">Readings this orbit</text><text tag:class="value">{readings_orbit}</text></node>
-    <node tag:class="row"><text tag:class="label">Readings in all</text><text tag:class="value">{readings_total}</text></node>
+    <node tag:class="row"><text tag:class="label">Photos this orbit</text><text tag:class="value">{readings_orbit}</text></node>
+    <node tag:class="row"><text tag:class="label">Photos in all</text><text tag:class="value">{readings_total}</text></node>
     <text tag:class="section">Power</text>
     <node tag:class="row"><text tag:class="label">Light</text><text tag:class="value">{light}</text></node>
     <node tag:class="row"><text tag:class="label">Sun to panel normal</text><text tag:class="value">{angle} deg</text></node>
     <node tag:class="row"><text tag:class="label">Solar power</text><text tag:class="value">{solar} W</text></node>
+    <node tag:class="row"><text tag:class="label">Cell efficiency</text><text tag:class="value">{efficiency} %</text></node>
     <node tag:class="row"><text tag:class="label">Power used</text><text tag:class="value">{load} W</text></node>
     <node tag:class="row"><text tag:class="label">Battery</text><text tag:class="value">{battery} %</text></node>
+    <node tag:class="row"><text tag:class="label">Battery V, A</text><text tag:class="value">{voltage} V  {current} A</text></node>
     <node tag:class="row"><text tag:class="label">Lowest so far</text><text tag:class="value">{battery_low} %</text></node>
     <chart id="cubesat-battery" tag:ui_chart="battery" tag:class="chart" />
   </node>

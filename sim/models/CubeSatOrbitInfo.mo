@@ -6,6 +6,14 @@ model CubeSatOrbitInfo "What a flight dynamics console shows about the orbit, fr
   parameter Real mu(unit = "m3/s2") = 3.986004418e14 "Earth's gravitational parameter";
   parameter Real R(unit = "m") = 6378137.0 "Earth's equatorial radius";
   parameter Real epoch_s(unit = "s") = 851126400.0 "Start of the mission, seconds since J2000 (21 Dec 2026 12:00)";
+  // Drag: exponential atmosphere of Vallado (Fundamentals of Astrodynamics,
+  // table 8-4, mean solar activity) and the CubeSat's ballistic coefficient.
+  // The orbit itself is propagated without drag; at 550 km it lowers the
+  // orbit by tens of metres a day, so the decay and lifetime are shown as
+  // estimates here. Solar maximum can make the density several times higher.
+  parameter Real mass_kg(unit = "kg") = 4.0 "3U CubeSat with deployed panels";
+  parameter Real dragCoefficient = 2.2 "Flat plates in free molecular flow";
+  parameter Real ramArea_m2(unit = "m2") = 0.037 "In nadir pointing: one long face, panels edge-on";
 
   input Real celestial_time_s(unit = "s") = 851126400.0 "Time, seconds since J2000";
   input Real position_x(unit = "m") = 6928137.0;
@@ -40,6 +48,9 @@ model CubeSatOrbitInfo "What a flight dynamics console shows about the orbit, fr
   output Real beta_deg(unit = "deg") "Sun's angle above the orbit plane";
   output Real eclipse_min(unit = "min") "Time in Earth's shadow per orbit";
   output Real in_shadow "1 inside Earth's shadow (cylinder model), else 0";
+  output Real density_kg_m3(unit = "kg/m3") "Air density at the CubeSat's height";
+  output Real decay_m_day(unit = "m/d") "Fall of the semi-major axis per day from drag";
+  output Real lifetime_years(unit = "a") "Estimated time to re-entry: scale height over the decay rate";
 protected
   constant Real pi = 3.141592653589793;
   constant Real deg = pi/180;
@@ -87,6 +98,16 @@ equation
   a = 1/max(1e-12, 2/r - v^2/mu);
 
   altitude_km = (r - R)/1000;
+  density_kg_m3 = if altitude_km < 450 then 3.725e-12*exp(-(altitude_km - 400)/58.515)
+    else if altitude_km < 500 then 1.585e-12*exp(-(altitude_km - 450)/60.828)
+    else if altitude_km < 600 then 6.967e-13*exp(-(altitude_km - 500)/63.822)
+    else if altitude_km < 700 then 1.454e-13*exp(-(altitude_km - 600)/71.835)
+    else if altitude_km < 800 then 3.614e-14*exp(-(altitude_km - 700)/88.667)
+    else 1.170e-14*exp(-(altitude_km - 800)/124.64);
+  // Circular orbit: da/dt = -rho * (Cd A / m) * sqrt(mu a).
+  decay_m_day = density_kg_m3*dragCoefficient*ramArea_m2/mass_kg*sqrt(mu*max(a, R))*86400;
+  lifetime_years = (if altitude_km < 500 then 60.828 else if altitude_km < 600 then 63.822 else 71.835)*1000
+    /max(1e-9, decay_m_day)/365.25;
   speed_km_s = v/1000;
   d = celestial_time_s/86400;
   gmst = (280.46061837 + 360.98564736629*d)*deg;

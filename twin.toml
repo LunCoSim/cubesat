@@ -16,3 +16,9 @@ name = "CubeSat::MissionMatchesDesign"
 scene = "sim/scenes/tests/verify_mission.usda"
 script = "sim/scripts/tests/verify_mission.rhai"
 verdict_channel = "CUBESAT_MISSION"
+
+[[verification.cases]]
+name = "CubeSat::LimitsShowUp"
+scene = "sim/scenes/tests/verify_limits.usda"
+script = "sim/scripts/tests/verify_limits.rhai"
+verdict_channel = "CUBESAT_LIMITS"

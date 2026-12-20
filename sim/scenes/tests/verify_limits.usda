@@ -1,0 +1,22 @@
+#usda 1.0
+(
+    defaultPrim = "CubeSatLeo"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+)
+
+def Xform "CubeSatLeo" (
+    references = @../cubesat_leo.usda@
+)
+{
+    def Scope "Verification"
+    {
+        def Scope "Observer" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../../scripts/tests/verify_limits.rhai@
+        }
+    }
+}

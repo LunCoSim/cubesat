@@ -1,31 +1,45 @@
 <template>
-  <property name="elevation">-</property>
-  <property name="range">-</property>
+  <property name="sv">-</property>
+  <property name="sv_rate">-</property>
+  <property name="tr">-</property>
+  <property name="tr_rate">-</property>
+  <property name="in">-</property>
+  <property name="in_rate">-</property>
   <property name="contact">-</property>
   <property name="passes">-</property>
-  <property name="stored">-</property>
-  <property name="sent">-</property>
+  <property name="rate">-</property>
   <property name="radio">-</property>
-  <property name="wheels">-</property>
+  <property name="panel">-</property>
+  <property name="structure">-</property>
   <property name="temp">-</property>
   <property name="heater">-</property>
+  <property name="error">-</property>
+  <property name="turn">-</property>
+  <property name="momentum">-</property>
+  <property name="adcs">-</property>
   <property name="cycles">-</property>
   <property name="capacity">-</property>
   <node id="link-panel">
-    <text id="link-title">Link and health</text>
-    <text tag:class="section">Ground station  Svalbard 78 N, mask 5 deg</text>
-    <node tag:class="row"><text tag:class="label">Elevation</text><text tag:class="value">{elevation} deg</text></node>
-    <node tag:class="row"><text tag:class="label">Range</text><text tag:class="value">{range} km</text></node>
+    <text id="link-title">Stations, thermal and attitude</text>
+    <text tag:class="section">Ground stations  elevation deg, Mbit/s</text>
+    <node tag:class="row"><text tag:class="label">Svalbard 78 N</text><text tag:class="value">{sv}   {sv_rate}</text></node>
+    <node tag:class="row"><text tag:class="label">Troll 72 S</text><text tag:class="value">{tr}   {tr_rate}</text></node>
+    <node tag:class="row"><text tag:class="label">Inuvik 68 N</text><text tag:class="value">{in}   {in_rate}</text></node>
     <node tag:class="row"><text tag:class="label">Pass</text><text tag:class="value">{contact}</text></node>
     <node tag:class="row"><text tag:class="label">Passes so far</text><text tag:class="value">{passes}</text></node>
-    <text tag:class="section">Data  2 MB a reading, sent at 2 Mbit/s</text>
-    <node tag:class="row"><text tag:class="label">On board</text><text tag:class="value">{stored} MB</text></node>
-    <node tag:class="row"><text tag:class="label">On the ground</text><text tag:class="value">{sent} MB</text></node>
+    <node tag:class="row"><text tag:class="label">Sending at</text><text tag:class="value">{rate} Mbit/s</text></node>
     <node tag:class="row"><text tag:class="label">Radio</text><text tag:class="value">{radio} W</text></node>
-    <text tag:class="section">Attitude and battery health</text>
-    <node tag:class="row"><text tag:class="label">Wheels, turning</text><text tag:class="value">{wheels} W</text></node>
-    <node tag:class="row"><text tag:class="label">Battery temperature</text><text tag:class="value">{temp} C</text></node>
-    <node tag:class="row"><text tag:class="label">Heater</text><text tag:class="value">{heater} W</text></node>
+    <text tag:class="section">Temperatures</text>
+    <node tag:class="row"><text tag:class="label">Solar array</text><text tag:class="value">{panel} C</text></node>
+    <node tag:class="row"><text tag:class="label">Structure</text><text tag:class="value">{structure} C</text></node>
+    <node tag:class="row"><text tag:class="label">Battery</text><text tag:class="value">{temp} C</text></node>
+    <node tag:class="row"><text tag:class="label">Battery heater</text><text tag:class="value">{heater} W</text></node>
+    <text tag:class="section">Attitude control  3 reaction wheels</text>
+    <node tag:class="row"><text tag:class="label">Pointing error</text><text tag:class="value">{error} deg</text></node>
+    <node tag:class="row"><text tag:class="label">Turn rate</text><text tag:class="value">{turn} deg/s</text></node>
+    <node tag:class="row"><text tag:class="label">Wheel momentum</text><text tag:class="value">{momentum} % of full</text></node>
+    <node tag:class="row"><text tag:class="label">Wheels and coils</text><text tag:class="value">{adcs} W</text></node>
+    <text tag:class="section">Battery health</text>
     <node tag:class="row"><text tag:class="label">Charge cycles</text><text tag:class="value">{cycles}</text></node>
     <node tag:class="row"><text tag:class="label">Capacity left</text><text tag:class="value">{capacity} %</text></node>
   </node>

@@ -119,8 +119,8 @@ def Xform "CubeSatLeo" (
             double inputs:velocity_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:velocity_z>
         }
 
-        # Senses where Earth is. The twin's program turns the CubeSat and the
-        # camera with it; the power model uses the distance.
+        # Senses where Earth is, in axes fixed in space: the twin's program
+        # aims the attitude control with it; the models use the distance.
         def Xform "Surroundings" (
             prepend references = @lunco://components/environment/probe.usda@</EnvironmentProbe>
         )
@@ -143,9 +143,42 @@ def Xform "CubeSatLeo" (
                 prepend references = @lunco://components/environment/probe.usda@</EnvironmentProbe>
             )
             {
+                # Earth's direction in the CubeSat's own axes: nadir for the
+                # power, thermal and antenna models.
+                def LunCoSightLine "ToEarth"
+                {
+                    rel lunco:sight:target = </CubeSatLeo/SolarSystem/Earth>
+                }
             }
         }
 
+        # Attitude control: reaction wheels turn the body to the goal the twin's
+        # program sets (camera to Earth or panels to the Sun); magnetorquers
+        # unload the wheels. The program applies the attitude to the Body.
+        def Scope "Attitude" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/CubeSatAttitude.mo@
+            double inputs:clock_rate = 1
+            double inputs:goal_x = 0
+            double inputs:goal_y = 0
+            double inputs:goal_z = 0
+            double inputs:goal_w = 1
+            double inputs:earth_direction_x.connect = </CubeSatLeo/CubeSat/Surroundings/ToEarth.outputs:direction_x>
+            double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Surroundings/ToEarth.outputs:direction_y>
+            double inputs:earth_direction_z.connect = </CubeSatLeo/CubeSat/Surroundings/ToEarth.outputs:direction_z>
+            double inputs:earth_distance.connect = </CubeSatLeo/CubeSat/Surroundings/ToEarth.outputs:range_m>
+            double outputs:q_x
+            double outputs:q_y
+            double outputs:q_z
+            double outputs:q_w
+            double outputs:power_W
+        }
+
+        # Electrical power: solar array, power conditioning, Li-ion battery,
+        # every load, low-charge shedding and battery ageing.
         def Scope "Power" (
             prepend apiSchemas = ["LunCoProgramAPI"]
         )
@@ -153,15 +186,21 @@ def Xform "CubeSatLeo" (
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @../models/CubeSatPower.mo@
             double inputs:clock_rate = 1
-            double inputs:sample_interval_s = 30
-            double inputs:turn_rate_deg_s = 0
+            double inputs:adcs_power_W.connect = </CubeSatLeo/CubeSat/Attitude.outputs:power_W>
+            double inputs:payload_power_W.connect = </CubeSatLeo/CubeSat/Payload.outputs:payload_power_W>
             double inputs:radio_power_W.connect = </CubeSatLeo/CubeSat/Comms.outputs:radio_power_W>
             double inputs:sun_direction_x.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_x>
             double inputs:sun_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_y>
             double inputs:sun_direction_z.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_z>
+            double inputs:earth_direction_x.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_x>
+            double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_y>
+            double inputs:earth_direction_z.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_z>
             double inputs:sun_visibility.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_visibility>
             double inputs:sun_irradiance.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_irradiance_w_m2>
             double inputs:earth_distance.connect = </CubeSatLeo/CubeSat/Surroundings/ToEarth.outputs:range_m>
+            double inputs:panel_temp_degC.connect = </CubeSatLeo/CubeSat/Thermal.outputs:panelTemp_degC>
+            double inputs:battery_temp_degC.connect = </CubeSatLeo/CubeSat/Thermal.outputs:batteryTemp_degC>
+            double inputs:heater_power_W.connect = </CubeSatLeo/CubeSat/Thermal.outputs:heaterPower_out_W>
             double outputs:altitude_km
             double outputs:sunlight_percent
             double outputs:sun_angle_deg
@@ -169,12 +208,121 @@ def Xform "CubeSatLeo" (
             double outputs:loadPower_W
             double outputs:batteryPower_W
             double outputs:battery_percent
-            double outputs:measurements
-            double outputs:readings_per_s
+            double outputs:arrayUsed_W
+            double outputs:dissipation_W
+            double outputs:batteryLoss_W
+            double outputs:payload_duty
+            double outputs:transmit_allowed
         }
 
-        # The link to a ground station at Svalbard: when it sees the CubeSat,
-        # and how the camera's data gets down.
+        # The camera and onboard image processing: images on the day side,
+        # computing, energy and data per image.
+        def Scope "Payload" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/CubeSatPayload.mo@
+            double inputs:clock_rate = 1
+            double inputs:sample_interval_s = 30
+            double inputs:duty.connect = </CubeSatLeo/CubeSat/Power.outputs:payload_duty>
+            double inputs:sun_direction_x.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_x>
+            double inputs:sun_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_y>
+            double inputs:sun_direction_z.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_z>
+            double inputs:earth_direction_x.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_x>
+            double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_y>
+            double inputs:earth_direction_z.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_z>
+            double outputs:payload_power_W
+            double outputs:data_out_Mbit_s
+            double outputs:measurements
+        }
+
+        # Temperatures of the solar array, the structure and the battery, from
+        # sunlight, Earth's albedo and infrared, the electronics and radiation
+        # to space; the battery heater.
+        def Scope "Thermal" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/CubeSatThermal.mo@
+            double inputs:clock_rate = 1
+            double inputs:sun_direction_x.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_x>
+            double inputs:sun_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_y>
+            double inputs:sun_direction_z.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_z>
+            double inputs:earth_direction_x.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_x>
+            double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_y>
+            double inputs:earth_direction_z.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_z>
+            double inputs:sun_visibility.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_visibility>
+            double inputs:sun_irradiance.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_irradiance_w_m2>
+            double inputs:earth_distance.connect = </CubeSatLeo/CubeSat/Surroundings/ToEarth.outputs:range_m>
+            double inputs:array_power_W.connect = </CubeSatLeo/CubeSat/Power.outputs:arrayUsed_W>
+            double inputs:dissipation_W.connect = </CubeSatLeo/CubeSat/Power.outputs:dissipation_W>
+            double inputs:battery_loss_W.connect = </CubeSatLeo/CubeSat/Power.outputs:batteryLoss_W>
+            double outputs:panelTemp_degC
+            double outputs:batteryTemp_degC
+            double outputs:heaterPower_out_W
+        }
+
+        # Ground station SvalSat, Svalbard, Norway: sees every polar orbit.
+        def Scope "Svalbard" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/CubeSatGroundStation.mo@
+            custom double parameters:station_lat_deg = 78.229
+            custom double parameters:station_lon_deg = 15.407
+            custom double parameters:station_height_m = 500
+            double inputs:celestial_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
+            double inputs:position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
+            double inputs:position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
+            double inputs:position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
+            double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_y>
+            double outputs:dataRate_Mbit_s
+            double outputs:elevation_deg
+        }
+
+        # Ground station TrollSat, Antarctica: the southern half of the polar orbits.
+        def Scope "Troll" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/CubeSatGroundStation.mo@
+            custom double parameters:station_lat_deg = -72.012
+            custom double parameters:station_lon_deg = 2.535
+            custom double parameters:station_height_m = 1270
+            double inputs:celestial_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
+            double inputs:position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
+            double inputs:position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
+            double inputs:position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
+            double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_y>
+            double outputs:dataRate_Mbit_s
+            double outputs:elevation_deg
+        }
+
+        # Ground station Inuvik, Canada: a third polar site, half a world from Svalbard.
+        def Scope "Inuvik" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/CubeSatGroundStation.mo@
+            custom double parameters:station_lat_deg = 68.318
+            custom double parameters:station_lon_deg = -133.549
+            custom double parameters:station_height_m = 60
+            double inputs:celestial_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
+            double inputs:position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
+            double inputs:position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
+            double inputs:position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
+            double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_y>
+            double outputs:dataRate_Mbit_s
+            double outputs:elevation_deg
+        }
+
+        # The radio and onboard storage: sends to the best station in view and
+        # keeps the data budget.
         def Scope "Comms" (
             prepend apiSchemas = ["LunCoProgramAPI"]
         )
@@ -182,11 +330,14 @@ def Xform "CubeSatLeo" (
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @../models/CubeSatComms.mo@
             double inputs:clock_rate = 1
-            double inputs:celestial_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
-            double inputs:position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
-            double inputs:position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
-            double inputs:position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
-            double inputs:readings_per_s.connect = </CubeSatLeo/CubeSat/Power.outputs:readings_per_s>
+            double inputs:data_in_Mbit_s.connect = </CubeSatLeo/CubeSat/Payload.outputs:data_out_Mbit_s>
+            double inputs:transmit_allowed.connect = </CubeSatLeo/CubeSat/Power.outputs:transmit_allowed>
+            double inputs:rate_1.connect = </CubeSatLeo/CubeSat/Svalbard.outputs:dataRate_Mbit_s>
+            double inputs:elevation_1.connect = </CubeSatLeo/CubeSat/Svalbard.outputs:elevation_deg>
+            double inputs:rate_2.connect = </CubeSatLeo/CubeSat/Troll.outputs:dataRate_Mbit_s>
+            double inputs:elevation_2.connect = </CubeSatLeo/CubeSat/Troll.outputs:elevation_deg>
+            double inputs:rate_3.connect = </CubeSatLeo/CubeSat/Inuvik.outputs:dataRate_Mbit_s>
+            double inputs:elevation_3.connect = </CubeSatLeo/CubeSat/Inuvik.outputs:elevation_deg>
             double outputs:radio_power_W
         }
     }

@@ -1,6 +1,6 @@
 /* Colours and spacing follow the app theme; text is large enough for a shared screen. */
-#cubesat-panel, #orbit-panel, #link-panel { width: 100%; height: 100%; flex-direction: column; padding: var(--space-panel); row-gap: var(--space-item); background-color: var(--panel-background); border-radius: var(--radius-window); }
-#cubesat-title, #orbit-title, #link-title { font-size: 20px; color: var(--text-color); }
+#cubesat-panel, #orbit-panel, #link-panel, #data-panel { width: 100%; height: 100%; flex-direction: column; padding: var(--space-panel); row-gap: var(--space-item); background-color: var(--panel-background); border-radius: var(--radius-window); }
+#cubesat-title, #orbit-title, #link-title, #data-title { font-size: 20px; color: var(--text-color); }
 .section { font-size: 13px; color: var(--accent-color); padding-top: 10px; }
 .row { flex-direction: row; align-items: center; column-gap: var(--space-item); }
 .label { width: 50%; font-size: 15px; color: var(--muted-color); }

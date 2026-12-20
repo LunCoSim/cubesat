@@ -79,6 +79,30 @@
         },
         "battery_low": {
           "source": "battery_low"
+        },
+        "voltage": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "batteryVoltage_V",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "current": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "batteryCurrent_A",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "efficiency": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Power",
+            "name": "cellEfficiency_percent",
+            "decimals": 1,
+            "unit": false
+          }
         }
       },
       "charts": [
@@ -109,7 +133,7 @@
           56
         ],
         "width": 380,
-        "height": 760
+        "height": 860
       }
     },
     {
@@ -243,6 +267,22 @@
         },
         "ltdn": {
           "source": "ltdn"
+        },
+        "decay": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "decay_m_day",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "lifetime": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/OrbitInfo",
+            "name": "lifetime_years",
+            "decimals": 1,
+            "unit": false
+          }
         }
       },
       "charts": [
@@ -269,31 +309,63 @@
           104
         ],
         "width": 360,
-        "height": 652
+        "height": 700
       }
     },
     {
       "id": "link",
-      "title": "Link and health",
+      "title": "Stations, thermal and attitude",
       "namespace": "link",
       "template": "ui/link.html",
       "stylesheet": "ui/cubesat.css",
       "interactive": false,
       "draggable": true,
       "bindings": {
-        "elevation": {
+        "sv": {
           "port": {
-            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "prim": "/CubeSatLeo/CubeSat/Svalbard",
             "name": "elevation_deg",
             "decimals": 1,
             "unit": false
           }
         },
-        "range": {
+        "sv_rate": {
           "port": {
-            "prim": "/CubeSatLeo/CubeSat/Comms",
-            "name": "range_km",
-            "decimals": 0,
+            "prim": "/CubeSatLeo/CubeSat/Svalbard",
+            "name": "dataRate_Mbit_s",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "tr": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Troll",
+            "name": "elevation_deg",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "tr_rate": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Troll",
+            "name": "dataRate_Mbit_s",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "in": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Inuvik",
+            "name": "elevation_deg",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "in_rate": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Inuvik",
+            "name": "dataRate_Mbit_s",
+            "decimals": 2,
             "unit": false
           }
         },
@@ -303,19 +375,11 @@
         "passes": {
           "source": "passes"
         },
-        "stored": {
+        "rate": {
           "port": {
             "prim": "/CubeSatLeo/CubeSat/Comms",
-            "name": "stored_MB",
-            "decimals": 0,
-            "unit": false
-          }
-        },
-        "sent": {
-          "port": {
-            "prim": "/CubeSatLeo/CubeSat/Comms",
-            "name": "sent_MB",
-            "decimals": 0,
+            "name": "dataRate_Mbit_s",
+            "decimals": 2,
             "unit": false
           }
         },
@@ -327,17 +391,25 @@
             "unit": false
           }
         },
-        "wheels": {
+        "panel": {
           "port": {
-            "prim": "/CubeSatLeo/CubeSat/Power",
-            "name": "wheelPower_W",
-            "decimals": 2,
+            "prim": "/CubeSatLeo/CubeSat/Thermal",
+            "name": "panelTemp_degC",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "structure": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Thermal",
+            "name": "structureTemp_degC",
+            "decimals": 1,
             "unit": false
           }
         },
         "temp": {
           "port": {
-            "prim": "/CubeSatLeo/CubeSat/Power",
+            "prim": "/CubeSatLeo/CubeSat/Thermal",
             "name": "batteryTemp_degC",
             "decimals": 1,
             "unit": false
@@ -345,8 +417,40 @@
         },
         "heater": {
           "port": {
-            "prim": "/CubeSatLeo/CubeSat/Power",
+            "prim": "/CubeSatLeo/CubeSat/Thermal",
             "name": "heaterPower_out_W",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "error": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Attitude",
+            "name": "pointingError_deg",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "turn": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Attitude",
+            "name": "rate_deg_s",
+            "decimals": 3,
+            "unit": false
+          }
+        },
+        "momentum": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Attitude",
+            "name": "momentum_percent",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "adcs": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Attitude",
+            "name": "power_W",
             "decimals": 2,
             "unit": false
           }
@@ -374,10 +478,160 @@
         "anchor": "top_right",
         "offset": [
           -16,
-          772
+          816
         ],
         "width": 360,
-        "height": 470
+        "height": 690
+      }
+    },
+    {
+      "id": "data",
+      "title": "Payload and data",
+      "namespace": "data",
+      "template": "ui/data.html",
+      "stylesheet": "ui/cubesat.css",
+      "interactive": false,
+      "draggable": true,
+      "bindings": {
+        "raw": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Payload",
+            "name": "raw_MB_per_image",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "packed": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Payload",
+            "name": "stored_MB_per_image",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "ops": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Payload",
+            "name": "ops_per_image_G",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "cpu_s": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Payload",
+            "name": "processing_s_per_image",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "energy": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Payload",
+            "name": "energy_per_image_J",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "busy": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Payload",
+            "name": "processor_percent",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "gops": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Payload",
+            "name": "compute_GOPS",
+            "decimals": 3,
+            "unit": false
+          }
+        },
+        "payload_w": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Payload",
+            "name": "payload_power_W",
+            "decimals": 2,
+            "unit": false
+          }
+        },
+        "made": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "made_MB_day",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "capacity": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "capacity_MB_day",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "needed": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "needed_kbit_s",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "in_view": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "contact_percent",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "stored": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "stored_MB",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "full": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "storage_percent",
+            "decimals": 1,
+            "unit": false
+          }
+        },
+        "sent": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "sent_MB",
+            "decimals": 0,
+            "unit": false
+          }
+        },
+        "lost": {
+          "port": {
+            "prim": "/CubeSatLeo/CubeSat/Comms",
+            "name": "lost_MB",
+            "decimals": 0,
+            "unit": false
+          }
+        }
+      },
+      "charts": [],
+      "placement": {
+        "mode": "window",
+        "anchor": "top_left",
+        "offset": [
+          16,
+          932
+        ],
+        "width": 380,
+        "height": 600
       }
     }
   ]

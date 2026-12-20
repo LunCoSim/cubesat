@@ -52,17 +52,18 @@ with what the model leaves out and how much that could change it.
 
 | Area | In the model | Left out |
 |---|---|---|
-| Orbit | Two-body plus J2 secular drift (`LunCo.Orbits.SecularOrbit`) | Drag, Sun and Moon, short-period J2 terms |
-| Environment | Sun from an almanac, cylindrical shadow | Penumbra, albedo, Earth infrared |
-| Power | Panel cosine law, bus, camera, wheels, radio, heater, battery with full/empty limits | Cell temperature, battery voltage and charge efficiency |
-| Thermal | One lump for the battery, structure warm in sunlight and cold in shadow, heater | Real heat paths, other parts |
-| Attitude | Nadir and Sun pointing, turns at up to 2 deg/s, wheel power with the turn rate | Wheel momentum and saturation, pointing error |
-| Comms | Svalbard, 5 deg mask, 2 Mbit/s whenever in contact, 8 GB storage | Link budget, other stations, scheduling |
+| Orbit | Two-body plus J2 secular drift (`LunCo.Orbits.SecularOrbit`); drag decay and lifetime from an exponential atmosphere at mean solar activity (`CubeSatOrbitInfo.mo`) | Drag acting on the orbit itself, solar-cycle density, Sun and Moon, short-period J2 terms |
+| Environment | Sun from an almanac, penumbra (disc overlap), albedo and Earth infrared on the array and the structure | Seasonal albedo and infrared, the Sun's distance over the year |
+| Power | Cells with temperature, albedo, peak power tracker and converters, 2S Li-ion with voltage, resistance, CC/CV charging and coulombic efficiency, every load, shedding (`CubeSatPower.mo`) | Converter efficiency with load, battery hysteresis |
+| Thermal | Three nodes: array, structure, battery; heater (`CubeSatThermal.mo`) | Separate boards, conduction paths inside, the camera |
+| Attitude | Rigid body, three wheels with torque and momentum limits, rate-limited quaternion control, magnetorquer unloading, gravity gradient, wheel power (`CubeSatAttitude.mo`) | Sensors and estimation, the magnetic field's direction, aerodynamic and solar torques |
+| Payload | Photo size, processing operations, processor time, energy, cloud screening and compression, day-side imaging (`CubeSatPayload.mo`) | Real cloud cover by region, targets, image quality |
+| Comms | Svalbard, Troll and Inuvik on WGS84, 5 deg mask, S-band link budget with adaptive rate, best station chosen, 8 GB storage, data budget (`CubeSatGroundStation.mo`, `CubeSatComms.mo`) | Station booking and costs, uplink, rain fade, handover gaps |
 | Geometry | Checked: self-shading at most 0.15 % of full power | Not modelled (too small) |
-| Ageing | Capacity fade with equivalent full cycles | Depth of discharge, temperature, calendar ageing |
+| Ageing | Capacity fade with equivalent full cycles, faster when warm | Depth of discharge, calendar ageing, radiation on the cells |
 
-Checks that keep this table honest: `python3 sim/models/tests/check_models.py`
-(models in OpenModelica) and `luncosim test-twin --twin .` (the running sim).
+Checks that keep this table honest: `luncosim test-twin --twin .`, two cases
+that run the whole twin at 1000x and check every model while they run together.
 
 ## A sentence to reuse
 

@@ -1,0 +1,39 @@
+<template>
+  <property name="raw">-</property>
+  <property name="packed">-</property>
+  <property name="ops">-</property>
+  <property name="cpu_s">-</property>
+  <property name="energy">-</property>
+  <property name="busy">-</property>
+  <property name="gops">-</property>
+  <property name="payload_w">-</property>
+  <property name="made">-</property>
+  <property name="capacity">-</property>
+  <property name="needed">-</property>
+  <property name="in_view">-</property>
+  <property name="stored">-</property>
+  <property name="full">-</property>
+  <property name="sent">-</property>
+  <property name="lost">-</property>
+  <node id="data-panel">
+    <text id="data-title">Payload and data</text>
+    <text tag:class="section">One photo  2048 x 2048, 4 bands, 12 bit</text>
+    <node tag:class="row"><text tag:class="label">From the sensor</text><text tag:class="value">{raw} MB</text></node>
+    <node tag:class="row"><text tag:class="label">Stored, compressed</text><text tag:class="value">{packed} MB</text></node>
+    <node tag:class="row"><text tag:class="label">Processing</text><text tag:class="value">{ops} G ops</text></node>
+    <node tag:class="row"><text tag:class="label">Processor time</text><text tag:class="value">{cpu_s} s</text></node>
+    <node tag:class="row"><text tag:class="label">Energy</text><text tag:class="value">{energy} J</text></node>
+    <text tag:class="section">Onboard computer  cloudy half dropped</text>
+    <node tag:class="row"><text tag:class="label">Busy with photos</text><text tag:class="value">{busy} %</text></node>
+    <node tag:class="row"><text tag:class="label">Average load</text><text tag:class="value">{gops} GOPS</text></node>
+    <node tag:class="row"><text tag:class="label">Payload power</text><text tag:class="value">{payload_w} W</text></node>
+    <text tag:class="section">Data budget  3 stations, averages so far</text>
+    <node tag:class="row"><text tag:class="label">Made per day</text><text tag:class="value">{made} MB</text></node>
+    <node tag:class="row"><text tag:class="label">Stations can take</text><text tag:class="value">{capacity} MB/day</text></node>
+    <node tag:class="row"><text tag:class="label">Downlink needed</text><text tag:class="value">{needed} kbit/s</text></node>
+    <node tag:class="row"><text tag:class="label">A station in view</text><text tag:class="value">{in_view} % of the time</text></node>
+    <node tag:class="row"><text tag:class="label">On board</text><text tag:class="value">{stored} MB  {full} %</text></node>
+    <node tag:class="row"><text tag:class="label">On the ground</text><text tag:class="value">{sent} MB</text></node>
+    <node tag:class="row"><text tag:class="label">Lost, storage full</text><text tag:class="value">{lost} MB</text></node>
+  </node>
+</template>

@@ -1,12 +1,16 @@
-// Verification `CubeSat::MissionMatchesDesign`. Runs the mission at 1000x for
-// five hours of orbit time (about three orbits plus) and checks the running
-// sim against the design: the orbit, the ground station link, nadir pointing,
-// power and battery temperature. Each check names the value it saw.
+// Verification `CubeSat::MissionMatchesDesign`. Flies one day in orbit at
+// 1000x with the camera to Earth and a photo every 30 s, and checks every
+// subsystem model against the design while they run together in the twin:
+// orbit, attitude control, power, thermal, payload, the three ground stations
+// and the data budget, and battery health. Each check names the value it saw.
 const SAT = "/CubeSatLeo/CubeSat";
-const HOURS = 5.0;
+const HOURS = 24.0;
 
 fn simulation_dependencies(me, ctx) {
-    let ids = [find_path(SAT + "/OrbitInfo"), find_path(SAT + "/Comms"), find_path(SAT + "/Power")];
+    let ids = [];
+    for name in ["OrbitInfo", "Attitude", "Power", "Thermal", "Payload", "Svalbard", "Troll", "Inuvik", "Comms"] {
+        ids.push(find_path(SAT + "/" + name));
+    }
     #{ modelica_entities: ids, entity_reads: ids, entity_writes: [],
        query_reads: ["ReadPorts"], required_inputs: [] }
 }
@@ -22,12 +26,17 @@ fn outputs(prim, names) {
 }
 
 fn within(v, lo, hi) { v != () && v >= lo && v <= hi }
+// Rhai passes maps by value: these return the new extreme.
+fn lower(old, v) { if v == () { old } else if old == () || v < old { v } else { old } }
+fn higher(old, v) { if v == () { old } else if old == () || v > old { v } else { old } }
 
 fn on_start(me, ctx) {
     this.done = false;
     this.wait = 0.0;
-    this.max_sent = 0.0;
-    this.max_elev = -90.0;
+    this.lo = #{};
+    this.hi = #{};
+    this.passes = #{ Svalbard: 0, Troll: 0, Inuvik: 0 };
+    this.seen = #{ Svalbard: false, Troll: false, Inuvik: false };
 }
 
 fn on_tick(me, ctx) {
@@ -35,30 +44,91 @@ fn on_tick(me, ctx) {
     this.wait += dt();
     // The twin's own program starts the clock at 16x; speed it up after it.
     if this.wait > 1.0 && this.wait < 1.5 { cmd("SetCelestialClock", #{ scale: 1000.0 }); }
-    let c = outputs("Comms", ["elevation_deg", "sent_MB"]);
-    if c.elevation_deg != () && c.elevation_deg > this.max_elev { this.max_elev = c.elevation_deg; }
     let o = outputs("OrbitInfo", ["mission_time_h", "semi_major_axis_km", "inclination_deg", "raan_deg",
-        "period_min", "ltdn_h", "beta_deg", "eclipse_min", "orbit_number"]);
-    if o.mission_time_h == () || o.mission_time_h < HOURS { return; }
+        "period_min", "ltdn_h", "beta_deg", "eclipse_min", "orbit_number", "decay_m_day", "lifetime_years"]);
+    if o.mission_time_h == () { return; }
+
+    // Extremes over the day, and the passes over each station.
+    let p = outputs("Power", ["battery_percent", "batteryVoltage_V", "batteryCurrent_A", "cellEfficiency_percent"]);
+    let t = outputs("Thermal", ["panelTemp_degC", "structureTemp_degC", "batteryTemp_degC"]);
+    let a = outputs("Attitude", ["pointingError_deg", "momentum_percent"]);
+    this.lo.battery = lower(this.lo.battery, p.battery_percent);
+    this.lo.voltage = lower(this.lo.voltage, p.batteryVoltage_V);
+    this.hi.voltage = higher(this.hi.voltage, p.batteryVoltage_V);
+    this.hi.current = higher(this.hi.current, p.batteryCurrent_A);
+    for key in ["panelTemp_degC", "structureTemp_degC", "batteryTemp_degC"] {
+        this.lo[key] = lower(this.lo[key], t[key]);
+        this.hi[key] = higher(this.hi[key], t[key]);
+    }
+    this.hi.momentum = higher(this.hi.momentum, a.momentum_percent);
+    // After the first hour the CubeSat has turned to Earth and tracks it.
+    if o.mission_time_h > 1.0 { this.hi.error = higher(this.hi.error, a.pointingError_deg); }
+    for name in ["Svalbard", "Troll", "Inuvik"] {
+        let e = outputs(name, ["elevation_deg"]).elevation_deg;
+        let up = e != () && e > 5.0;
+        if up && !this.seen[name] { this.passes[name] += 1; }
+        this.seen[name] = up;
+    }
+    if o.mission_time_h < HOURS { return; }
     this.done = true;
-    let p = outputs("Power", ["battery_percent", "loadPower_W", "wheelPower_W", "batteryTemp_degC",
-        "capacity_percent"]);
-    let c = outputs("Comms", ["sent_MB", "stored_MB"]);
+
+    let p = outputs("Power", ["battery_percent", "loadPower_W", "cycles", "capacity_percent"]);
+    let a = outputs("Attitude", ["pointingError_deg", "rate_deg_s", "momentum_percent", "power_W"]);
+    let y = outputs("Payload", ["measurements", "raw_MB_per_image", "stored_MB_per_image", "ops_per_image_G",
+        "processing_s_per_image", "energy_per_image_J"]);
+    let c = outputs("Comms", ["sent_MB", "stored_MB", "lost_MB", "made_MB_day", "capacity_MB_day", "contact_percent"]);
+    let lo = this.lo; let hi = this.hi; let n = this.passes;
     report_verdict([
+        // Orbit and drag
         t_true(within(o.semi_major_axis_km, 6926.0, 6930.0), "semi-major axis is 6928 km: " + o.semi_major_axis_km),
         t_true(within(o.inclination_deg, 97.55, 97.65), "sun-synchronous inclination 97.6 deg: " + o.inclination_deg),
-        t_true(within(o.raan_deg, 67.55, 68.0), "J2 turns the orbit plane east, ~1 deg a day: " + o.raan_deg),
+        t_true(within(o.raan_deg, 68.3, 68.7), "J2 turns the orbit plane east 0.986 deg a day: " + o.raan_deg),
         t_true(within(o.period_min, 95.5, 95.8), "period 95.65 min: " + o.period_min),
-        t_true(within(o.ltdn_h, 10.4, 10.65), "local time of descending node 10:30: " + o.ltdn_h),
+        t_true(within(o.ltdn_h, 10.4, 10.65), "local time of descending node 10:30, held by J2: " + o.ltdn_h),
         t_true(within(o.eclipse_min, 33.0, 36.0), "eclipse about 34.5 min an orbit: " + o.eclipse_min),
-        t_true(within(o.orbit_number, 4.0, 5.0), "five hours is the fourth orbit: " + o.orbit_number),
-        t_true(this.max_elev > 5.0, "Svalbard sees the CubeSat above its 5 deg mask: " + this.max_elev),
-        t_true(within(c.sent_MB, 1.0, 1.0e9), "readings reached the ground: " + c.sent_MB),
-        t_true(within(c.stored_MB, 0.0, 8000.0), "storage is within 8 GB: " + c.stored_MB),
-        t_true(within(p.wheelPower_W, 0.02, 0.1), "the wheels turn the CubeSat once an orbit (nadir): " + p.wheelPower_W),
-        t_true(within(p.battery_percent, 20.0, 100.0), "battery above its 20 % limit: " + p.battery_percent),
+        t_true(within(o.orbit_number, 15.0, 17.0), "a day is fifteen orbits: " + o.orbit_number),
+        t_true(within(o.decay_m_day, 15.0, 45.0), "drag lowers the orbit 15-45 m a day at mean solar activity: " + o.decay_m_day),
+        t_true(within(o.lifetime_years, 3.0, 10.0), "orbital lifetime several years: " + o.lifetime_years),
+        // Attitude control
+        t_true(within(hi.error, 0.0, 1.0), "nadir held within 1 deg after acquisition: " + hi.error),
+        // At 1000x the goal steps once a frame, 17 s of orbit time; the minute average reads a little low.
+        t_true(within(a.rate_deg_s, 0.055, 0.066), "turning once an orbit, 360/5739 deg/s: " + a.rate_deg_s),
+        t_true(within(hi.momentum, 0.5, 60.0), "wheels never saturate: " + hi.momentum),
+        t_true(within(a.momentum_percent, 0.0, 5.0), "magnetorquers keep the wheels unloaded: " + a.momentum_percent),
+        t_true(within(a.power_W, 0.5, 0.8), "wheels and coils while tracking: " + a.power_W),
+        // Power
+        t_true(within(lo.battery, 40.0, 100.0), "battery lowest stays above 40 %: " + lo.battery),
+        t_true(within(p.battery_percent, 80.0, 100.0), "energy balance positive over the day: " + p.battery_percent),
+        t_true(within(lo.voltage, 7.0, 8.4), "2S Li-ion pack above 7 V: " + lo.voltage),
+        t_true(within(hi.voltage, 7.5, 8.45), "charging stops at 4.2 V a cell: " + hi.voltage),
+        t_true(within(hi.current, 1.0, 1.46), "charge current held at the 0.5 C limit: " + hi.current),
         t_true(within(p.loadPower_W, 4.0, 20.0), "load between the bus alone and everything on: " + p.loadPower_W),
-        t_true(within(p.batteryTemp_degC, -10.0, 40.0), "battery within its operating temperature: " + p.batteryTemp_degC),
-        t_true(within(p.capacity_percent, 99.9, 100.0), "ageing over hours is tiny: " + p.capacity_percent),
+        // Thermal
+        t_true(within(lo.panelTemp_degC, -80.0, -30.0), "solar array cold in eclipse: " + lo.panelTemp_degC),
+        t_true(within(hi.panelTemp_degC, 50.0, 90.0), "solar array hot in sunlight: " + hi.panelTemp_degC),
+        t_true(within(lo.structureTemp_degC, 0.0, 20.0), "structure coldest: " + lo.structureTemp_degC),
+        t_true(within(hi.structureTemp_degC, 15.0, 35.0), "structure warmest: " + hi.structureTemp_degC),
+        t_true(within(lo.batteryTemp_degC, 5.0, 25.0), "battery coldest, inside 0-45 C: " + lo.batteryTemp_degC),
+        t_true(within(hi.batteryTemp_degC, 10.0, 35.0), "battery warmest, inside 0-45 C: " + hi.batteryTemp_degC),
+        // Payload
+        t_true(within(y.raw_MB_per_image, 25.1, 25.2), "a 2048 x 2048 x 4 band 12-bit photo is 25.2 MB: " + y.raw_MB_per_image),
+        t_true(within(y.stored_MB_per_image, 7.1, 7.3), "compressed 3.5:1 it is 7.2 MB: " + y.stored_MB_per_image),
+        t_true(within(y.ops_per_image_G, 2.5, 2.55), "processing a photo takes 2.5 G operations: " + y.ops_per_image_G),
+        t_true(within(y.processing_s_per_image, 1.2, 1.3), "1.26 s on a 2 GOPS flight computer: " + y.processing_s_per_image),
+        t_true(within(y.energy_per_image_J, 32.0, 34.0), "33 J a photo, camera and processing: " + y.energy_per_image_J),
+        t_true(within(y.measurements, 1150.0, 1400.0), "photos on the day side, every 30 s: " + y.measurements),
+        // Ground stations and data
+        t_true(within(n.Svalbard, 12, 16), "Svalbard passes in a day: " + n.Svalbard),
+        t_true(within(n.Troll, 9, 14), "Troll passes in a day: " + n.Troll),
+        t_true(within(n.Inuvik, 8, 13), "Inuvik passes in a day: " + n.Inuvik),
+        t_true(within(c.contact_percent, 12.0, 30.0), "a station in view part of the time: " + c.contact_percent),
+        t_true(within(c.made_MB_day, 3800.0, 5400.0), "payload makes 4-5 GB a day: " + c.made_MB_day),
+        t_true(c.capacity_MB_day != () && c.made_MB_day != () && c.capacity_MB_day > c.made_MB_day,
+            "the three stations can take more than the payload makes: " + c.capacity_MB_day),
+        t_true(within(c.sent_MB, 3000.0, 6000.0), "most of the day's photos are on the ground: " + c.sent_MB),
+        t_true(within(c.lost_MB, 0.0, 0.5), "nothing lost to a full store: " + c.lost_MB),
+        // Battery health
+        t_true(within(p.cycles, 2.0, 6.0), "equivalent charge cycles in a day: " + p.cycles),
+        t_true(within(p.capacity_percent, 99.95, 100.0), "ageing over a day is tiny: " + p.capacity_percent),
     ], "CUBESAT MISSION MATCHES DESIGN", "CUBESAT_MISSION");
 }
