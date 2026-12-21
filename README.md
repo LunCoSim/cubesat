@@ -231,6 +231,11 @@ together in the twin, and names the value it saw:
   the Sun for three orbits (more power, the antenna turned away), then a photo
   every 5 s for a day (the store fills and photos are lost, the battery holds).
 
+The mission's limits are SysML requirements in `requirements/cubesat.sysml`; the
+tests read them from there. `BRIEF.md` lists them with the orbit and the modes.
+Checks of the models themselves stay in the tests. The helpers both tests share
+are in `tools/cubesat_checks.rhai`.
+
 Both scenes are also under Scenarios > Test Scenes.
 
 ## The Modelica orbit model
@@ -257,6 +262,8 @@ run them.
 - `sim/components/`: the CubeSat and its parts
 - `sim/models/`: Modelica models
 - `sim/scripts/`: the twin's Rhai program
+- `BRIEF.md`, `requirements/`: the mission brief and its SysML requirements
+- `tools/`: Rhai shared by the tests
 - `ui/`: the panels on the screen
 - `sim/scenes/tests/`, `sim/scripts/tests/`: the verification scenes and their observers
 - `skills/`: agent skills for this twin

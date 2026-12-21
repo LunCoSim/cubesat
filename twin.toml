@@ -9,6 +9,10 @@ runtime_ui = "ui/runtime_surfaces.json"
 default_scene = "sim/scenes/cubesat_leo.usda"
 scenes = ["sim/scenes/*.usda", "sim/scenes/tests/*.usda"]
 
+[sysml]
+root = "requirements/cubesat.sysml"
+paths = ["requirements"]
+
 # `luncosim test-twin --twin .` runs every case in its own process.
 [verification]
 [[verification.cases]]
