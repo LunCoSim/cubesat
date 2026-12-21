@@ -10,8 +10,9 @@ fn simulation_dependencies(me, ctx) {
     let models = [];
     for name in ON_CLOCK { models.push(find_path(SAT + "/" + name)); }
     let attitude = find_path(SAT + "/Attitude");
+    let orbit = find_path(SAT + "/OrbitInfo");
     let to_earth = find_path(SAT + "/Surroundings/ToEarth");
-    #{ modelica_entities: models, entity_reads: [attitude, to_earth, find_path("/CubeSatLeo/Sun"), find_path(SAT)],
+    #{ modelica_entities: models + [orbit], entity_reads: [attitude, orbit, to_earth, find_path("/CubeSatLeo/Sun"), find_path(SAT)],
        entity_writes: models + [find_path(SAT + "/Body")], query_reads: ["ReadPorts"], required_inputs: [] }
 }
 
@@ -63,8 +64,7 @@ fn aim_at(goal) {
 }
 
 fn on_start(me, ctx) {
-    this.side = ();         // orbit normal, found from the motion of Earth's direction
-    this.up = ();
+    this.aimed = false;     // a goal has been set from the orbit
     this.rate = ();
     this.target = "earth";  // nadir pointing: the camera looks straight down
     subscribe("runtime.ui.action");
@@ -92,27 +92,23 @@ fn on_tick(me, ctx) {
     if q.q_x == () || q.q_y == () || q.q_z == () || q.q_w == () { return; }
     let attitude = [q.q_x, q.q_y, q.q_z, q.q_w];
     set_local_rotation(find(SAT + "/Body"), attitude);
-    // It starts pointed at Earth: hold that until the flight direction is known.
-    if this.side == () { aim_at(attitude); }
+    // It starts pointed at Earth: hold that until the orbit is known.
+    if !this.aimed { aim_at(attitude); }
 
     let earth = direction(find(SAT + "/Surroundings/ToEarth"), ["direction_x", "direction_y", "direction_z"]);
     if earth == () { return; }
     let up = vscale(earth, -1.0);
-    if this.up == () { this.up = up; return; }
-    let moved = vlen(vsub(up, this.up));
-    if moved > 0.0005 {
-        // A large step is a jump of the clock, not a flight direction.
-        if moved < 0.1 {
-            let side = vnorm(vcross(this.up, up));
-            this.side = if this.side == () { side } else { vnorm(vadd(this.side, vscale(side, 0.1))) };
-        }
-        this.up = up;
-    }
-    if this.side == () { return; }
+    // The orbit normal comes from the orbit's own velocity. The path over the
+    // ground would not do: Earth turns under it, up to 4 deg off the orbit.
+    let started = read_ports(find(SAT + "/OrbitInfo"), ["mission_time_h"]).ports[0].value;
+    if started == () || started <= 0.0 { return; }
+    let normal = direction(find(SAT + "/OrbitInfo"), ["normal_x", "normal_y", "normal_z"]);
+    if normal == () { return; }
 
     // Guidance. Sun: panels (+Y) to the Sun. Earth: the camera (-Y) straight
     // down, which turns the CubeSat once per orbit. In both, X stays on the
     // orbit normal. The attitude model turns there with its wheels.
-    let goal = pointing(if this.target == "sun" { sun_direction() } else { up }, this.side);
+    let goal = pointing(if this.target == "sun" { sun_direction() } else { up }, normal);
     aim_at(goal);
+    this.aimed = true;
 }

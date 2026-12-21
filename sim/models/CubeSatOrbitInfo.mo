@@ -49,6 +49,12 @@ model CubeSatOrbitInfo "What a flight dynamics console shows about the orbit, fr
   output Real beta_deg(unit = "deg") "Sun's angle above the orbit plane";
   output Real eclipse_min(unit = "min") "Time in Earth's shadow per orbit";
   output Real in_shadow "1 inside Earth's shadow (cylinder model), else 0";
+  // The orbit normal in the axes of the turning Earth that the scene uses: y
+  // along the pole, x through the Greenwich meridian. The guidance lines the
+  // CubeSat up with it.
+  output Real normal_x;
+  output Real normal_y;
+  output Real normal_z;
   output Real density_kg_m3(unit = "kg/m3") "Air density at the CubeSat's height";
   output Real decay_m_day(unit = "m/d") "Fall of the semi-major axis per day from drag";
   output Real lifetime_years(unit = "a") "Estimated time to re-entry: scale height over the decay rate";
@@ -114,6 +120,9 @@ equation
   gmst = (280.46061837 + 360.98564736629*(d - deltaT_s/86400))*deg;
   latitude_deg = asin(max(-1, min(1, position_z/r)))/deg;
   longitude_deg = atan2(sin(atan2(position_y, position_x) - gmst), cos(atan2(position_y, position_x) - gmst))/deg;
+  normal_x = (hx*cos(gmst) + hy*sin(gmst))/hn;
+  normal_y = hz/hn;
+  normal_z = (hx*sin(gmst) - hy*cos(gmst))/hn;
   mission_time_h = (celestial_time_s - epoch_s)/3600;
 
   semi_major_axis_km = a/1000;

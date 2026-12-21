@@ -25,6 +25,14 @@ fn meets(id, name, constraint, values) {
     cubesat_checks::requirement(id, "MissionMatchesDesign", name, constraint, values)
 }
 
+// The body's X axis with Earth's own rotation taken out: the attitude is
+// measured in the axes of the turning Earth, whose pole is Y.
+fn side_in_space(hours) {
+    let q = cubesat_checks::outputs("Attitude", ["q_x", "q_y", "q_z", "q_w"]);
+    let half = hours * 3600.0 * 7.2921159e-5 / 2.0;
+    qrot([0.0, sin(half), 0.0, cos(half)], qrot([q.q_x, q.q_y, q.q_z, q.q_w], [1.0, 0.0, 0.0]))
+}
+
 fn on_start(me, ctx) {
     this.source = sysml_requirements::source();
     if this.source.ok != true { throw(this.source.error); }
@@ -32,6 +40,7 @@ fn on_start(me, ctx) {
     this.wait = 0.0;
     this.lo = #{};
     this.hi = #{};
+    this.side = ();        // the CubeSat's X axis in space, an hour in
     this.passes = #{ Svalbard: 0, Troll: 0, Inuvik: 0 };
     this.seen = #{ Svalbard: false, Troll: false, Inuvik: false };
 }
@@ -60,6 +69,14 @@ fn on_tick(me, ctx) {
     this.hi.momentum = cubesat_checks::higher(this.hi.momentum, a.momentum_percent);
     // After the first hour the CubeSat has turned to Earth and tracks it.
     if o.mission_time_h > 1.0 { this.hi.error = cubesat_checks::higher(this.hi.error, a.pointingError_deg); }
+    // For two orbits: the X axis keeps one direction in space. Steering by the
+    // ground track instead would swing it 3.8 deg to each side.
+    if o.mission_time_h > 1.0 && o.mission_time_h < 4.2 {
+        let side = side_in_space(o.mission_time_h);
+        if this.side == () { this.side = side; }
+        let cosine = vdot(side, this.side);
+        this.hi.swing = cubesat_checks::higher(this.hi.swing, acos(if cosine > 1.0 { 1.0 } else { cosine }) * 57.29578);
+    }
     let graph = links();
     for name in ["Svalbard", "Troll", "Inuvik"] {
         let up = linked(graph, find_path(SAT + "/Antenna"), find_path("/CubeSatLeo/GroundStations/" + name));
@@ -102,6 +119,7 @@ fn on_tick(me, ctx) {
         // Attitude control
         // At 1000x the goal steps once a frame, 17 s of orbit time; the minute average reads a little low.
         [cubesat_checks::within(a.rate_deg_s, 0.055, 0.066), "turning once an orbit, 360/5739 deg/s: " + a.rate_deg_s],
+        [cubesat_checks::within(hi.swing, 0.0, 0.5), "the X axis holds still in space, deg of swing: " + hi.swing],
         [cubesat_checks::within(a.momentum_percent, 0.0, 5.0), "magnetorquers keep the wheels unloaded: " + a.momentum_percent],
         [cubesat_checks::within(a.power_W, 0.5, 0.8), "wheels and coils while tracking: " + a.power_W],
         // Power
