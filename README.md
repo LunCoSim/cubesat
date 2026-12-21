@@ -228,6 +228,13 @@ one step then covers and whether that still shows an eclipse:
 | to 34 000x | up to 10 min | orbits, eclipses switch at once |
 | to 100 000x | 28 min | days and seasons, not single orbits |
 
+Energy, heat, photos and data of an orbit are the same at every rate up to
+10 000x: within 2 % up to 1000x, 3 % at 3000x and 7 % at 10 000x, where one step
+covers nearly three minutes and the shadow's edges get coarse. Above about
+28 000x the camera takes no photos: a step then turns the orbit by more than the
+30 deg the camera may look away from straight down, and the pointing goal is one
+step old. Use those rates for the orbit and the seasons, not for budgets.
+
 Above 3000x the attitude model runs at 3000x (`paceMax`): pointing settles
 within one step anyway, and the solver cannot follow it any faster. Position is
 exact at every rate; charge, heat and data are averages over a step.
@@ -293,7 +300,7 @@ Check that the files parse, without a window:
 ## Tests
 
 `luncosim test-twin --twin .` runs the Twin's `[verification]` cases, each in
-its own process, headless, at 1000x. Each checks the models while they run
+its own process, headless, most of them at 1000x. Each checks the models while they run
 together in the twin, and names the value it saw:
 
 - `CubeSat::MissionMatchesDesign` flies one day with the camera to Earth and a
@@ -310,6 +317,10 @@ together in the twin, and names the value it saw:
   the Earth from the first step, that the orbit clock advances at the rate asked
   for from 1x to 100 000x while every model runs, and that a faster rate is
   refused.
+- `CubeSat::RatesAgree` flies whole orbits at 60x, 300x, 1000x, 3000x and
+  10 000x and compares each with the 60x one: solar energy, loads, energy in and
+  out of the battery, shadow, temperatures, photos and data. At every rate the
+  energy from the array must equal what is used and stored.
 - `CubeSat::GroundLinks` works the geometry out on its own, on the WGS84
   ellipsoid: the CubeSat is drawn where the orbit model has it, and over half a
   day each link is up only above 5 deg and the radio sends only over a link.
@@ -351,6 +362,7 @@ run them.
 - `sim/components/`: the CubeSat and its parts
 - `sim/models/`: Modelica models
 - `sim/scripts/`: the twin's Rhai program
+- `AGENTS.md`: rules and commands for AI agents that work on this twin
 - `BRIEF.md`, `requirements/`: the mission brief and its SysML requirements
 - `tools/`: Rhai shared by the tests
 - `ui/`: the panels on the screen

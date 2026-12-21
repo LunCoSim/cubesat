@@ -57,6 +57,7 @@ read the limits from there, so a limit is changed in one place.
 | CS-013 | The lesson moves on only when the learner acts or the event happens | lesson |
 | CS-014 | The CubeSat is drawn where the orbit model has it; a link is up only while a station sees it | ground links |
 | CS-015 | Only the magnetorquers and outside torques change the momentum the wheels hold | wheels |
+| CS-016 | The energy, heat, photos and data of an orbit are the same at every time rate up to 10 000x | rates agree |
 
 Run them with `luncosim test-twin --twin .`, or open **Editor > SysML
 Requirements** in LunCoSim and press **Run mapped**.

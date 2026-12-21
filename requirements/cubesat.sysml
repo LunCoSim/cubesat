@@ -119,6 +119,10 @@ package CubeSat {
         doc /* Every model of the twin shall keep running, and the orbit shall keep its period, at each time rate from 1x to 100 000x. Rationale: the audience changes the rate freely. Verification: test, judged by its own checks. */
         require NoFailedChecks;
     }
+    requirement def BudgetsAtEveryRate {
+        doc /* The energy, heat, photos and data of an orbit shall not depend on the time rate it is flown at, up to 10 000x. Rationale: the mission is studied at high rates and must be the same mission. Verification: test, whole orbits at each rate compared with the slowest one. */
+        require NoFailedChecks;
+    }
     requirement def LessonFollowsLearner {
         doc /* Each step of the first lesson shall complete only when the learner has acted or the models show the event it names. Rationale: the lesson teaches cause and effect. Verification: test, judged by its own checks. */
         require NoFailedChecks;
@@ -149,6 +153,7 @@ package CubeSat {
     requirement <'CS-013'> lessonFollowsLearner : LessonFollowsLearner { subject design : Mission; }
     requirement <'CS-014'> linksShown : LinksShown { subject design : Mission; }
     requirement <'CS-015'> momentumKept : MomentumKept { subject design : Mission; }
+    requirement <'CS-016'> budgetsAtEveryRate : BudgetsAtEveryRate { subject design : Mission; }
 
     satisfy localTime by mission;
     satisfy lifetime by mission;
@@ -165,6 +170,7 @@ package CubeSat {
     satisfy lessonFollowsLearner by mission;
     satisfy linksShown by mission;
     satisfy momentumKept by mission;
+    satisfy budgetsAtEveryRate by mission;
 
     verification def MissionMatchesDesign {
         subject design : Mission;
@@ -191,6 +197,10 @@ package CubeSat {
     verification def TimeRates {
         subject design : Mission;
         objective { verify modelsAtEveryRate; }
+    }
+    verification def RatesAgree {
+        subject design : Mission;
+        objective { verify budgetsAtEveryRate; }
     }
     verification def FirstOrbitLesson {
         subject design : Mission;
@@ -223,5 +233,6 @@ package CubeSat {
     part evidenceStorageLimit : RequirementEvidence { ref targetRequirement = storageLimit; ref sources = (study); }
     part evidenceModelsAtEveryRate : RequirementEvidence { ref targetRequirement = modelsAtEveryRate; ref sources = (study); }
     part evidenceLessonFollowsLearner : RequirementEvidence { ref targetRequirement = lessonFollowsLearner; ref sources = (study); }
+    part evidenceBudgetsAtEveryRate : RequirementEvidence { ref targetRequirement = budgetsAtEveryRate; ref sources = (study); }
     part evidenceLinksShown : RequirementEvidence { ref targetRequirement = linksShown; ref sources = (study); }
 }

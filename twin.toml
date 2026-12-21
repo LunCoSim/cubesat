@@ -35,6 +35,12 @@ script = "sim/scripts/tests/verify_time.rhai"
 verdict_channel = "CUBESAT_TIME"
 
 [[verification.cases]]
+name = "CubeSat::RatesAgree"
+scene = "sim/scenes/tests/verify_budgets.usda"
+script = "sim/scripts/tests/verify_budgets.rhai"
+verdict_channel = "CUBESAT_BUDGETS"
+
+[[verification.cases]]
 name = "CubeSat::GroundLinks"
 scene = "sim/scenes/tests/verify_links.usda"
 script = "sim/scripts/tests/verify_links.rhai"
