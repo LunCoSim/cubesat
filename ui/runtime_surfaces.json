@@ -59,6 +59,9 @@
         "speed": {
           "source": "speed"
         },
+        "step": {
+          "source": "step"
+        },
         "utc": {
           "source": "utc"
         },
@@ -95,14 +98,6 @@
             "decimals": 2,
             "unit": false
           }
-        },
-        "efficiency": {
-          "port": {
-            "prim": "/CubeSatLeo/CubeSat/Power",
-            "name": "cellEfficiency_percent",
-            "decimals": 1,
-            "unit": false
-          }
         }
       },
       "charts": [
@@ -127,10 +122,10 @@
       ],
       "placement": {
         "mode": "window",
-        "anchor": "top_left",
+        "anchor": "top_right",
         "offset": [
-          16,
-          56
+          -16,
+          104
         ],
         "width": 380,
         "height": 860
@@ -142,7 +137,7 @@
       "namespace": "orbit",
       "template": "ui/orbit.html",
       "stylesheet": "ui/cubesat.css",
-      "interactive": false,
+      "interactive": true,
       "draggable": true,
       "bindings": {
         "altitude": {
@@ -303,12 +298,12 @@
       ],
       "placement": {
         "mode": "window",
-        "anchor": "top_right",
+        "anchor": "top_left",
         "offset": [
-          -16,
-          104
+          16,
+          56
         ],
-        "width": 360,
+        "width": 380,
         "height": 700
       }
     },
@@ -318,7 +313,7 @@
       "namespace": "link",
       "template": "ui/link.html",
       "stylesheet": "ui/cubesat.css",
-      "interactive": false,
+      "interactive": true,
       "draggable": true,
       "bindings": {
         "sv": {
@@ -475,13 +470,13 @@
       "charts": [],
       "placement": {
         "mode": "window",
-        "anchor": "top_right",
+        "anchor": "top_left",
         "offset": [
-          -16,
-          816
+          16,
+          56
         ],
-        "width": 360,
-        "height": 690
+        "width": 380,
+        "height": 700
       }
     },
     {
@@ -490,7 +485,7 @@
       "namespace": "data",
       "template": "ui/data.html",
       "stylesheet": "ui/cubesat.css",
-      "interactive": false,
+      "interactive": true,
       "draggable": true,
       "bindings": {
         "raw": {
@@ -628,10 +623,10 @@
         "anchor": "top_left",
         "offset": [
           16,
-          932
+          56
         ],
         "width": 380,
-        "height": 600
+        "height": 700
       }
     }
   ]

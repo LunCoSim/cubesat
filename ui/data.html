@@ -16,6 +16,11 @@
   <property name="sent">-</property>
   <property name="lost">-</property>
   <node id="data-panel">
+    <node tag:class="buttons">
+      <button id="data-tab-orbit" on_press="runtime_ui_authored_action" tag:action="panel.orbit"><text>Orbit</text></button>
+      <button id="data-tab-data" on_press="runtime_ui_authored_action" tag:action="panel.data"><text>Payload</text></button>
+      <button id="data-tab-link" on_press="runtime_ui_authored_action" tag:action="panel.link"><text>Stations</text></button>
+    </node>
     <text id="data-title">Payload and data</text>
     <text tag:class="section">One photo  2048 x 2048, 4 bands, 12 bit</text>
     <node tag:class="row"><text tag:class="label">From the sensor</text><text tag:class="value">{raw} MB</text></node>

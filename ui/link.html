@@ -20,6 +20,11 @@
   <property name="cycles">-</property>
   <property name="capacity">-</property>
   <node id="link-panel">
+    <node tag:class="buttons">
+      <button id="link-tab-orbit" on_press="runtime_ui_authored_action" tag:action="panel.orbit"><text>Orbit</text></button>
+      <button id="link-tab-data" on_press="runtime_ui_authored_action" tag:action="panel.data"><text>Payload</text></button>
+      <button id="link-tab-link" on_press="runtime_ui_authored_action" tag:action="panel.link"><text>Stations</text></button>
+    </node>
     <text id="link-title">Stations, thermal and attitude</text>
     <text tag:class="section">Ground stations  elevation deg, Mbit/s</text>
     <node tag:class="row"><text tag:class="label">Svalbard 78 N</text><text tag:class="value">{sv}   {sv_rate}</text></node>

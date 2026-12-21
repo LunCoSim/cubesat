@@ -46,6 +46,11 @@ model CubeSatAttitude
   // an average that reads the same at every time rate.
   parameter Real rateWindow(unit="s") = 60;
 
+  // The pointing loop settles in seconds. Above this rate one step of the
+  // simulation spans minutes, which the solver cannot follow, and the loop has
+  // settled within the step anyway.
+  parameter Real paceMax = 3000 "Fastest rate the pointing loop itself is run at";
+
   input Real clock_rate = 1 "Orbit seconds per second of simulation";
   input Real goal_x = 0 "Goal attitude quaternion";
   input Real goal_y = 0;
@@ -93,7 +98,10 @@ protected
   Real gx, gy, gz "Gravity-gradient torque";
   Real Hx, Hy, Hz "Total angular momentum in body axes";
   Real norm2;
+  Real pace "Rate this model runs at";
 equation
+  pace = min(clock_rate, paceMax);
+
   // Error quaternion e = conj(goal) * q, taken the short way round
   gs = if goal_x*q_x + goal_y*q_y + goal_z*q_z + goal_w*q_w < 0 then -1 else 1;
   ew = gs*(goal_w*q_w + goal_x*q_x + goal_y*q_y + goal_z*q_z);
@@ -137,19 +145,19 @@ equation
   dz = -dumpGain*hz/dumpScale;
 
   // Euler's equations with wheels (body gets t, wheels get -t), and kinematics
-  Jxx*der(wx) = clock_rate*(tx + gx + dx - (wy*Hz - wz*Hy));
-  Jyy*der(wy) = clock_rate*(ty + gy + dy - (wz*Hx - wx*Hz));
-  Jzz*der(wz) = clock_rate*(tz + gz + dz - (wx*Hy - wy*Hx));
-  der(hx) = clock_rate*(-tx - friction*hx/wheelInertia);
-  der(hy) = clock_rate*(-ty - friction*hy/wheelInertia);
-  der(hz) = clock_rate*(-tz - friction*hz/wheelInertia);
+  Jxx*der(wx) = pace*(tx + gx + dx - (wy*Hz - wz*Hy));
+  Jyy*der(wy) = pace*(ty + gy + dy - (wz*Hx - wx*Hz));
+  Jzz*der(wz) = pace*(tz + gz + dz - (wx*Hy - wy*Hx));
+  der(hx) = pace*(-tx - friction*hx/wheelInertia);
+  der(hy) = pace*(-ty - friction*hy/wheelInertia);
+  der(hz) = pace*(-tz - friction*hz/wheelInertia);
   norm2 = q_x^2 + q_y^2 + q_z^2 + q_w^2;
-  der(q_x) = clock_rate*(0.5*(q_w*wx + q_y*wz - q_z*wy) + 0.5*(1 - norm2)*q_x);
-  der(q_y) = clock_rate*(0.5*(q_w*wy + q_z*wx - q_x*wz) + 0.5*(1 - norm2)*q_y);
-  der(q_z) = clock_rate*(0.5*(q_w*wz + q_x*wy - q_y*wx) + 0.5*(1 - norm2)*q_z);
-  der(q_w) = clock_rate*(-0.5*(q_x*wx + q_y*wy + q_z*wz) + 0.5*(1 - norm2)*q_w);
+  der(q_x) = pace*(0.5*(q_w*wx + q_y*wz - q_z*wy) + 0.5*(1 - norm2)*q_x);
+  der(q_y) = pace*(0.5*(q_w*wy + q_z*wx - q_x*wz) + 0.5*(1 - norm2)*q_y);
+  der(q_z) = pace*(0.5*(q_w*wz + q_x*wy - q_y*wx) + 0.5*(1 - norm2)*q_z);
+  der(q_w) = pace*(-0.5*(q_x*wx + q_y*wy + q_z*wz) + 0.5*(1 - norm2)*q_w);
 
-  der(rateMean) = clock_rate*(sqrt(wx^2 + wy^2 + wz^2) - rateMean)/rateWindow;
+  der(rateMean) = pace*(sqrt(wx^2 + wy^2 + wz^2) - rateMean)/rateWindow;
   rate_deg_s = rateMean*180/3.141592653589793;
   pointingError_deg = angle*180/3.141592653589793;
   wheelSpeedX_rpm = hx/wheelInertia*60/(2*3.141592653589793);

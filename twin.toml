@@ -4,6 +4,7 @@ description = "A 3U CubeSat in a sun-synchronous orbit around Earth: orbit, sun 
 
 [documents]
 runtime_ui = "ui/runtime_surfaces.json"
+tutorial_catalog = "sim/tutorials/catalog.json"
 
 [usd]
 default_scene = "sim/scenes/cubesat_leo.usda"
@@ -26,3 +27,15 @@ name = "CubeSat::LimitsShowUp"
 scene = "sim/scenes/tests/verify_limits.usda"
 script = "sim/scripts/tests/verify_limits.rhai"
 verdict_channel = "CUBESAT_LIMITS"
+
+[[verification.cases]]
+name = "CubeSat::TimeRates"
+scene = "sim/scenes/tests/verify_time.usda"
+script = "sim/scripts/tests/verify_time.rhai"
+verdict_channel = "CUBESAT_TIME"
+
+[[verification.cases]]
+name = "CubeSat::FirstOrbitLesson"
+scene = "sim/scenes/tests/verify_lesson.usda"
+script = "sim/scripts/tests/verify_lesson.rhai"
+verdict_channel = "CUBESAT_LESSON"

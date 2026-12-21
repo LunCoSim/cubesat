@@ -18,6 +18,11 @@
   <property name="decay">-</property>
   <property name="lifetime">-</property>
   <node id="orbit-panel">
+    <node tag:class="buttons">
+      <button id="orbit-tab-orbit" on_press="runtime_ui_authored_action" tag:action="panel.orbit"><text>Orbit</text></button>
+      <button id="orbit-tab-data" on_press="runtime_ui_authored_action" tag:action="panel.data"><text>Payload</text></button>
+      <button id="orbit-tab-link" on_press="runtime_ui_authored_action" tag:action="panel.link"><text>Stations</text></button>
+    </node>
     <text id="orbit-title">Orbit</text>
     <text tag:class="section">Position</text>
     <node tag:class="row"><text tag:class="label">Altitude</text><text tag:class="value">{altitude} km</text></node>

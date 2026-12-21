@@ -78,6 +78,24 @@ fn show_clock() {
     check("Orbit text", cmd("SetRuntimeUiValues", #{ namespace: "orbit", values: #{ ltdn: #{ Text: ltdn } } }));
 }
 
+// How much orbit time one simulation step covers, and what that still shows.
+// The Sun sets over about 8 s of orbit time and an orbit lasts about 5740 s;
+// ten steps across either draw it well.
+fn show_step() {
+    if is_unattended() { return; }
+    let step = clock_snapshot().celestial_delta_s;
+    if step == () || step <= 0.0 { return; }
+    let size = if step < 10.0 { (step * 100.0).round() / 100.0 } else { step.round() };
+    let detail = if step <= 0.8 { "eclipse edges smooth" }
+        else if step <= 8.0 { "eclipse edges coarse" }
+        else if step <= 574.0 { "eclipse edges skipped" }
+        else { "too coarse for one orbit" };
+    let shown = `${size} s a step, ${detail}`;
+    if shown == this.step { return; }
+    this.step = shown;
+    check("Step text", cmd("SetRuntimeUiValues", #{ namespace: "cubesat", values: #{ step: #{ Text: shown } } }));
+}
+
 // Seconds between camera images (the payload model prices each one).
 fn set_interval(seconds) {
     write_ports(find(SAT + "/Payload"), [["sample_interval_s", seconds]]);
@@ -150,6 +168,13 @@ fn earth_view() {
     this.aim = 0;          // focus on Earth once the avatar is out there
 }
 
+// The three readout panels share one place on the left; one shows at a time.
+fn show_panel(shown) {
+    for id in ["orbit", "data", "link"] {
+        check("Panel", cmd("SetRuntimeHudVisibility", #{ id: id, visible: id == shown }));
+    }
+}
+
 fn two(n) { if n < 10 { "0" + n } else { "" + n } }
 
 // Calendar date and time of a Julian date, to the second (Meeus, ch. 7).
@@ -177,7 +202,9 @@ fn on_start(me, ctx) {
     this.shown = "";
     this.opening = 0;      // frames while the opening view is set; -1 once it is
     this.aim = -1;         // frames since the Earth view was asked for; -1 when done
+    this.panels = 0;       // frames while the first readout panel is chosen; -1 once it is
     this.clock = "";
+    this.step = "";        // the step-size line of the panel
     this.interval = 30.0;  // seconds between readings
     this.orbit = ();       // orbit number the counters started on
     this.orbit_start = 0;  // readings when this orbit began
@@ -199,6 +226,12 @@ fn on_tick(me, ctx) {
         for name in ["Attitude", "Power", "Payload", "Thermal", "Comms"] { write_ports(find(SAT + "/" + name), [["clock_rate", rate]]); }
         this.rate = rate;
     }
+    // Like the view below, the panels arrive late and say nothing back.
+    if this.panels >= 0 && !is_unattended() {
+        this.panels += 1;
+        if this.panels % 30 == 0 { show_panel("orbit"); }
+        if this.panels >= 360 { this.panels = -1; }
+    }
     if this.opening >= 0 && !is_unattended() {
         // The window and the avatar arrive a little after this program starts
         // and say nothing back: ask for the follow view a few times while the
@@ -215,6 +248,7 @@ fn on_tick(me, ctx) {
         }
     }
     this.show_clock();
+    this.show_step();
     this.show_counts();
     this.show_passes();
     let light = read_ports(find(SAT + "/Power"), ["sunlight_percent"]).ports[0].value;
@@ -257,10 +291,14 @@ fn on_tick(me, ctx) {
 
 fn on_event(me, evt, ctx) {
     if evt.name != "runtime.ui.action" { return; }
-    this.opening = -1;     // the user is in charge of the view now
+    // The user is in charge of the panels or of the view now.
+    if evt.value.action.starts_with("panel.") { this.panels = -1; } else { this.opening = -1; }
     switch evt.value.action {
         "cubesat.sun" => this.target = "sun",
         "cubesat.earth" => this.target = "earth",
+        "panel.orbit" => { show_panel("orbit"); },
+        "panel.data" => { show_panel("data"); },
+        "panel.link" => { show_panel("link"); },
         "cubesat.slow" => set_speed(1.0),
         "cubesat.normal" => set_speed(SPEED),
         "cubesat.fast" => set_speed(60.0),

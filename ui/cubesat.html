@@ -9,6 +9,7 @@
   <property name="battery">-</property>
   <property name="pointing">-</property>
   <property name="speed">-</property>
+  <property name="step">-</property>
   <property name="orbit">-</property>
   <property name="interval">-</property>
   <property name="readings_orbit">-</property>
@@ -16,7 +17,6 @@
   <property name="battery_low">-</property>
   <property name="voltage">-</property>
   <property name="current">-</property>
-  <property name="efficiency">-</property>
   <node id="cubesat-panel">
     <text id="cubesat-title">CubeSat 3U   SSO 550 km</text>
     <node tag:class="row"><text tag:class="label">UTC</text><text tag:class="value">{utc}</text></node>
@@ -30,6 +30,7 @@
       <button id="cubesat-faster" on_press="runtime_ui_authored_action" tag:action="cubesat.faster"><text>300x</text></button>
       <button id="cubesat-fastest" on_press="runtime_ui_authored_action" tag:action="cubesat.fastest"><text>1000x</text></button>
     </node>
+    <text tag:class="label-line">{step}</text>
     <text tag:class="section">View</text>
     <node tag:class="buttons">
       <button id="cubesat-follow" on_press="runtime_ui_authored_action" tag:action="cubesat.follow"><text>CubeSat</text></button>
@@ -54,7 +55,6 @@
     <node tag:class="row"><text tag:class="label">Light</text><text tag:class="value">{light}</text></node>
     <node tag:class="row"><text tag:class="label">Sun to panel normal</text><text tag:class="value">{angle} deg</text></node>
     <node tag:class="row"><text tag:class="label">Solar power</text><text tag:class="value">{solar} W</text></node>
-    <node tag:class="row"><text tag:class="label">Cell efficiency</text><text tag:class="value">{efficiency} %</text></node>
     <node tag:class="row"><text tag:class="label">Power used</text><text tag:class="value">{load} W</text></node>
     <node tag:class="row"><text tag:class="label">Battery</text><text tag:class="value">{battery} %</text></node>
     <node tag:class="row"><text tag:class="label">Battery V, A</text><text tag:class="value">{voltage} V  {current} A</text></node>

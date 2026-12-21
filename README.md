@@ -71,10 +71,10 @@ the Sun for the most power, the mode a CubeSat uses to charge. The twin's
 program only says where to point; the attitude model's reaction wheels turn the
 body there, at 2 deg/s at most, and the Body follows the model.
 
-**Mission panel** (left, top): UTC, mission time, orbit number, time rate, the
-views, the attitude modes, the photo interval, photos this orbit and in all,
-and the power: light, the Sun's angle to the panels' normal, solar power, cell
-efficiency, power used, the battery, its voltage and current, its lowest value
+**CubeSat panel** (right): UTC, mission time, orbit number, time rate, how
+much orbit time a step covers, the views, the attitude modes, the photo interval, photos this orbit and in all,
+and the power: light, the Sun's angle to the panels' normal, solar power,
+power used, the battery, its voltage and current, its lowest value
 so far and a 20-minute chart with the 20 % limit.
 
 | Button | Effect |
@@ -84,13 +84,13 @@ so far and a 20-minute chart with the 20 % limit.
 | Camera to Earth / Panels to Sun | nadir pointing, or the panels to the Sun |
 | 5 s / 10 s / 30 s / 60 s | time between photos on the day side; at 5 s the payload makes four times what the stations can take |
 
-**Payload and data** (left, below): one photo's size from the sensor and
+**Payload** (left): one photo's size from the sensor and
 compressed, its processing in operations, processor time and energy; the
 processor's load; the data budget: data made per day, what the three stations
 can take per day, the downlink rate that needs, the time with a station in
 view, data on board and on the ground, and data lost to a full store.
 
-**Orbit panel** (right), from `CubeSatOrbitInfo.mo`:
+**Orbit** (left), from `CubeSatOrbitInfo.mo`:
 
 | Group | Values |
 |---|---|
@@ -102,7 +102,7 @@ view, data on board and on the ground, and data lost to a full store.
 These are the quantities flight dynamics tools (STK, GMAT, FreeFlyer, NASA
 Eyes) put on screen first.
 
-**Stations, thermal and attitude** (right, below): elevation and link rate at
+**Stations** (left), with thermal and attitude: elevation and link rate at
 Svalbard, Troll and Inuvik, the pass under way (station and m:ss) or the length
 of the last one, passes so far, the rate in use and the radio's power; the
 solar array, structure and battery temperatures and the heater; pointing error,
@@ -215,6 +215,36 @@ and the three could take 6.9 GB, half again what the payload makes. With a photo
 every 5 s the payload makes 27 GB a day, the store fills in hours and photos
 are lost: the network, not the camera, sets how much the mission can return.
 
+## Time
+
+The time rate sets how fast the sky and the orbit move; the simulation itself
+keeps real time, 60 steps a second. The CubeSat panel has 1x to 1000x, the Time
+menu goes to 100 000x, and the line below the buttons says how much orbit time
+one step then covers and whether that still shows an eclipse:
+
+| Rate | One step | What it shows |
+|---|---|---|
+| 1x to 48x | up to 0.8 s | the Sun setting smoothly |
+| to 480x | up to 8 s | an eclipse edge in a step or more |
+| to 34 000x | up to 10 min | orbits, eclipses switch at once |
+| to 100 000x | 28 min | days and seasons, not single orbits |
+
+Above 3000x the attitude model runs at 3000x (`paceMax`): pointing settles
+within one step anyway, and the solver cannot follow it any faster. Position is
+exact at every rate; charge, heat and data are averages over a step.
+
+## The lesson
+
+**Scenarios > Tutorials > CubeSat > First orbit**, about 8 minutes: see the
+orbit, speed up time, fly through the Earth's shadow, read what it costs the
+battery, and take more photos than the stations can receive.
+
+## Panels
+
+The CubeSat panel on the right has the controls, time and power. The buttons at
+the top left switch the readouts: Orbit, Payload, Stations. Everything fits a
+1920 x 1080 screen.
+
 ## Tests
 
 `luncosim test-twin --twin .` runs the Twin's `[verification]` cases, each in
@@ -231,12 +261,18 @@ together in the twin, and names the value it saw:
   the Sun for three orbits (more power, the antenna turned away), then a photo
   every 5 s for a day (the store fills and photos are lost, the battery holds).
 
+- `CubeSat::TimeRates` checks the start epoch and speed, that the orbit clock
+  advances at the rate asked for from 1x to 100 000x while every model runs, and
+  that a faster rate is refused.
+- `CubeSat::FirstOrbitLesson` starts the lesson below, presses its buttons, one
+  of them out of turn, and checks that every step waits for its own cause.
+
 The mission's limits are SysML requirements in `requirements/cubesat.sysml`; the
 tests read them from there. `BRIEF.md` lists them with the orbit and the modes.
 Checks of the models themselves stay in the tests. The helpers both tests share
 are in `tools/cubesat_checks.rhai`.
 
-Both scenes are also under Scenarios > Test Scenes.
+The scenes are also under Scenarios > Test Scenes.
 
 ## The Modelica orbit model
 
@@ -265,6 +301,7 @@ run them.
 - `BRIEF.md`, `requirements/`: the mission brief and its SysML requirements
 - `tools/`: Rhai shared by the tests
 - `ui/`: the panels on the screen
+- `sim/tutorials/`: the lesson and its menu entry
 - `sim/scenes/tests/`, `sim/scripts/tests/`: the verification scenes and their observers
 - `skills/`: agent skills for this twin
 

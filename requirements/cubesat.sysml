@@ -57,6 +57,7 @@ package CubeSat {
     }
     part mission : Mission;
 
+    constraint def NoFailedChecks { in failedChecks : Integer; failedChecks == 0 }
     constraint def LocalTimeHeld { in ltdnH : Real; ltdnH >= 10.25 and ltdnH <= 10.75; }
     constraint def LifetimeReached { in lifetimeYears : Real; lifetimeYears >= 3.0; }
     constraint def PointingHeld { in errorDeg : Real; errorDeg >= 0.0 and errorDeg <= 1.0; }
@@ -114,6 +115,15 @@ package CubeSat {
         require StoreBounded;
     }
 
+    requirement def ModelsAtEveryRate {
+        doc /* Every model of the twin shall keep running, and the orbit shall keep its period, at each time rate from 1x to 100 000x. Rationale: the audience changes the rate freely. Verification: test, judged by its own checks. */
+        require NoFailedChecks;
+    }
+    requirement def LessonFollowsLearner {
+        doc /* Each step of the first lesson shall complete only when the learner has acted or the models show the event it names. Rationale: the lesson teaches cause and effect. Verification: test, judged by its own checks. */
+        require NoFailedChecks;
+    }
+
     requirement <'CS-001'> localTime : LocalTime { subject design : Mission; }
     requirement <'CS-002'> lifetime : Lifetime { subject design : Mission; }
     requirement <'CS-003'> nadirPointing : NadirPointing { subject design : Mission; }
@@ -125,6 +135,8 @@ package CubeSat {
     requirement <'CS-009'> downlinkCapacity : DownlinkCapacity { subject design : Mission; }
     requirement <'CS-010'> dataKept : DataKept { subject design : Mission; }
     requirement <'CS-011'> storageLimit : StorageLimit { subject design : Mission; }
+    requirement <'CS-012'> modelsAtEveryRate : ModelsAtEveryRate { subject design : Mission; }
+    requirement <'CS-013'> lessonFollowsLearner : LessonFollowsLearner { subject design : Mission; }
 
     satisfy localTime by mission;
     satisfy lifetime by mission;
@@ -137,6 +149,8 @@ package CubeSat {
     satisfy downlinkCapacity by mission;
     satisfy dataKept by mission;
     satisfy storageLimit by mission;
+    satisfy modelsAtEveryRate by mission;
+    satisfy lessonFollowsLearner by mission;
 
     verification def MissionMatchesDesign {
         subject design : Mission;
@@ -160,6 +174,14 @@ package CubeSat {
             verify storageLimit;
         }
     }
+    verification def TimeRates {
+        subject design : Mission;
+        objective { verify modelsAtEveryRate; }
+    }
+    verification def FirstOrbitLesson {
+        subject design : Mission;
+        objective { verify lessonFollowsLearner; }
+    }
 
     // The limits are this study's own design choices, explained in BRIEF.md.
     part study : EvidenceSource {
@@ -177,4 +199,6 @@ package CubeSat {
     part evidenceDownlinkCapacity : RequirementEvidence { ref targetRequirement = downlinkCapacity; ref sources = (study); }
     part evidenceDataKept : RequirementEvidence { ref targetRequirement = dataKept; ref sources = (study); }
     part evidenceStorageLimit : RequirementEvidence { ref targetRequirement = storageLimit; ref sources = (study); }
+    part evidenceModelsAtEveryRate : RequirementEvidence { ref targetRequirement = modelsAtEveryRate; ref sources = (study); }
+    part evidenceLessonFollowsLearner : RequirementEvidence { ref targetRequirement = lessonFollowsLearner; ref sources = (study); }
 }

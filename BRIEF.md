@@ -53,6 +53,8 @@ read the limits from there, so a limit is changed in one place.
 | CS-009 | The stations can receive more than the payload makes, at 30 s | one day |
 | CS-010 | At most 0.5 MB lost in a day, at 30 s | one day |
 | CS-011 | The 8 GB store never overfills, at 5 s | overload |
+| CS-012 | Every model runs at each time rate from 1x to 100 000x | time rates |
+| CS-013 | The lesson moves on only when the learner acts or the event happens | lesson |
 
 Run them with `luncosim test-twin --twin .`, or open **Editor > SysML
 Requirements** in LunCoSim and press **Run mapped**.
