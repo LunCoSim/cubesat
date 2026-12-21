@@ -124,6 +124,11 @@ package CubeSat {
         require NoFailedChecks;
     }
 
+    requirement def LinksShown {
+        doc /* The line to a ground station shall show only while the link model has the CubeSat above 5 degrees elevation there, and only the station receiving data shall be marked. Rationale: the picture teaches what the models compute. Verification: test, judged by its own checks. */
+        require NoFailedChecks;
+    }
+
     requirement <'CS-001'> localTime : LocalTime { subject design : Mission; }
     requirement <'CS-002'> lifetime : Lifetime { subject design : Mission; }
     requirement <'CS-003'> nadirPointing : NadirPointing { subject design : Mission; }
@@ -137,6 +142,7 @@ package CubeSat {
     requirement <'CS-011'> storageLimit : StorageLimit { subject design : Mission; }
     requirement <'CS-012'> modelsAtEveryRate : ModelsAtEveryRate { subject design : Mission; }
     requirement <'CS-013'> lessonFollowsLearner : LessonFollowsLearner { subject design : Mission; }
+    requirement <'CS-014'> linksShown : LinksShown { subject design : Mission; }
 
     satisfy localTime by mission;
     satisfy lifetime by mission;
@@ -151,6 +157,7 @@ package CubeSat {
     satisfy storageLimit by mission;
     satisfy modelsAtEveryRate by mission;
     satisfy lessonFollowsLearner by mission;
+    satisfy linksShown by mission;
 
     verification def MissionMatchesDesign {
         subject design : Mission;
@@ -182,6 +189,10 @@ package CubeSat {
         subject design : Mission;
         objective { verify lessonFollowsLearner; }
     }
+    verification def GroundLinks {
+        subject design : Mission;
+        objective { verify linksShown; }
+    }
 
     // The limits are this study's own design choices, explained in BRIEF.md.
     part study : EvidenceSource {
@@ -201,4 +212,5 @@ package CubeSat {
     part evidenceStorageLimit : RequirementEvidence { ref targetRequirement = storageLimit; ref sources = (study); }
     part evidenceModelsAtEveryRate : RequirementEvidence { ref targetRequirement = modelsAtEveryRate; ref sources = (study); }
     part evidenceLessonFollowsLearner : RequirementEvidence { ref targetRequirement = lessonFollowsLearner; ref sources = (study); }
+    part evidenceLinksShown : RequirementEvidence { ref targetRequirement = linksShown; ref sources = (study); }
 }

@@ -35,6 +35,12 @@ script = "sim/scripts/tests/verify_time.rhai"
 verdict_channel = "CUBESAT_TIME"
 
 [[verification.cases]]
+name = "CubeSat::GroundLinks"
+scene = "sim/scenes/tests/verify_links.usda"
+script = "sim/scripts/tests/verify_links.rhai"
+verdict_channel = "CUBESAT_LINKS"
+
+[[verification.cases]]
 name = "CubeSat::FirstOrbitLesson"
 scene = "sim/scenes/tests/verify_lesson.usda"
 script = "sim/scripts/tests/verify_lesson.rhai"

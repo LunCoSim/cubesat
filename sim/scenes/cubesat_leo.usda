@@ -340,6 +340,73 @@ def Xform "CubeSatLeo" (
             double inputs:elevation_3.connect = </CubeSatLeo/CubeSat/Inuvik.outputs:elevation_deg>
             double outputs:radio_power_W
         }
+
+        # The antenna's end of the lines to the stations in view.
+        def Xform "Antenna" (
+            prepend apiSchemas = ["LunCoLinkAPI"]
+        )
+        {
+            uniform bool lunco:linkNode = true
+            string lunco:link:class = "satellite"
+
+            def "LinkBeam" (
+                prepend references = @lunco://components/comms/link_beam.usda@</LinkBeam>
+            )
+            {
+                over "Up"
+                {
+                    over "Driver"
+                    {
+                        custom float lunco:param:width = 0.006
+                        # About three pixels wide from any distance.
+                        custom float lunco:param:widthCamFrac = 0.0006
+                        # All the way to the station: at most 2700 km at 5 degrees.
+                        custom float lunco:param:nearM = 5000000
+                        custom float lunco:param:showDown = 0
+                    }
+                }
+            }
+        }
+    }
+
+    # The three ground stations on the globe, all real sites that serve polar
+    # orbits, at their published positions. The same numbers are in the link
+    # models above; CubeSat::GroundLinks checks that both agree.
+    def Scope "GroundStations"
+    {
+        # KSAT, Norway: the largest polar station. FCC filing: 78 14 N, 15 24 E.
+        def Xform "Svalbard" (
+            prepend references = @../components/ground_station.usda@</GroundStation>
+        )
+        {
+            custom string ui:displayName = "SvalSat, Svalbard"
+            double lunco:anchor:lat = 78.229
+            double lunco:anchor:lon = 15.407
+            double lunco:anchor:height = 500
+        }
+
+        # KSAT at Norway's Troll research station. FCC filing: 72 00 S, 2 32 E.
+        def Xform "Troll" (
+            prepend references = @../components/ground_station.usda@</GroundStation>
+        )
+        {
+            custom string ui:displayName = "TrollSat, Antarctica"
+            double lunco:anchor:lat = -72.012
+            double lunco:anchor:lon = 2.535
+            double lunco:anchor:height = 1270
+        }
+
+        # Inuvik Satellite Station Facility, Canada, shared by several operators.
+        # SSC's published position: 68.32 N, 133.54 W.
+        def Xform "Inuvik" (
+            prepend references = @../components/ground_station.usda@</GroundStation>
+        )
+        {
+            custom string ui:displayName = "Inuvik, Canada"
+            double lunco:anchor:lat = 68.318
+            double lunco:anchor:lon = -133.549
+            double lunco:anchor:height = 60
+        }
     }
 
     # Looks down on the whole Earth from 20 000 km above the scene's anchor.

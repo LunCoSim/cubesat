@@ -200,11 +200,22 @@ processing: 33 J a photo. At one photo every 30 s that is about 1270 photos and
 
 ## Ground link
 
-`CubeSatGroundStation.mo`, one per station: SvalSat (Svalbard, 78 N), TrollSat
-(Antarctica, 72 S) and Inuvik (Canada, 68 N), the polar sites used for
-sun-synchronous missions. Each station sits on the WGS84 ellipsoid turning with
-Earth and computes the CubeSat's elevation (mask 5 deg) and an S-band link
-budget: 1 W through a 6.5 dBi patch on the camera side, free-space and
+Three real sites that serve polar orbits:
+
+| Station | Place | Operator | Position from |
+|---|---|---|---|
+| SvalSat | Svalbard, 78.229 N 15.407 E | KSAT | [FCC filing](https://apps.fcc.gov/els/GetAtt.html?id=205261) |
+| TrollSat | Antarctica, 72.012 S 2.535 E | KSAT | the same filing |
+| Inuvik Satellite Station Facility | Canada, 68.318 N 133.549 W | shared by several, SSC among them | [SSC](https://sscspace.com/services/satellite-ground-stations/our-stations/inuvik-station/) |
+
+On the globe each one is a blue dot with its name. While a station sees the
+CubeSat above 5 deg, a green line joins them; the one the radio sends to turns
+green. The antennas and rates in the model are typical values, not a quote from
+these operators.
+
+`CubeSatGroundStation.mo`, one per station. Each sits on the WGS84 ellipsoid
+turning with Earth and computes the CubeSat's elevation (mask 5 deg) and an
+S-band link budget: 1 W through a 6.5 dBi patch on the camera side, free-space and
 atmospheric loss, a 3.7 m dish (G/T 11 dB/K), QPSK rate 1/2 with 3 dB margin.
 The radio picks the highest of its rates, 0.25 to 4 Mbit/s, the link supports.
 
@@ -260,11 +271,13 @@ together in the twin, and names the value it saw:
 - `CubeSat::LimitsShowUp` uses the panel's actions as a user would: panels to
   the Sun for three orbits (more power, the antenna turned away), then a photo
   every 5 s for a day (the store fills and photos are lost, the battery holds).
-
 - `CubeSat::TimeRates` checks the start epoch and speed, that the camera faces
-  the Earth from the first step, that the orbit clock
-  advances at the rate asked for from 1x to 100 000x while every model runs, and
-  that a faster rate is refused.
+  the Earth from the first step, that the orbit clock advances at the rate asked
+  for from 1x to 100 000x while every model runs, and that a faster rate is
+  refused.
+- `CubeSat::GroundLinks` flies half a day: the stations on the globe stand where
+  the link models put them, each line comes and goes with its passes, and only
+  the station receiving data is marked.
 - `CubeSat::FirstOrbitLesson` starts the lesson below, presses its buttons, one
   of them out of turn, and checks that every step waits for its own cause.
 

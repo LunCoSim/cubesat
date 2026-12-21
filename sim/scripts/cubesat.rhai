@@ -124,13 +124,16 @@ fn show_counts() {
         battery_low: #{ Number: lowest } } }));
 }
 
+// The ground stations, in the order the radio model numbers them from 1.
+fn stations() { ["Svalbard", "Troll", "Inuvik"] }
+
 // Ground station passes: count them and time the current or the last one.
 fn show_passes() {
     if is_unattended() { return; }
     let c = #{};
     for port in read_ports(find(SAT + "/Comms"), ["in_contact", "station"]).ports { c[port.name] = port.value; }
     let index = if c.station == () { 0 } else { c.station.round().to_int() };
-    let station = if index >= 1 && index <= 3 { ["", "Svalbard", "Troll", "Inuvik"][index] } else { "in contact" };
+    let station = if index >= 1 && index <= stations().len() { stations()[index - 1] } else { "in contact" };
     let c = c.in_contact;
     let jd = clock_snapshot().celestial_epoch_jd;
     if c == () || jd == () { return; }
@@ -148,6 +151,24 @@ fn show_passes() {
     this.pass_shown = state;
     check("Pass text", cmd("SetRuntimeUiValues", #{ namespace: "link", values: #{
         contact: #{ Text: state }, passes: #{ Number: this.passes } } }));
+}
+
+// On the globe, the station the radio sends to turns green. The lines to the
+// stations in view are the scene's links and need no help.
+fn show_receiver() {
+    let c = #{};
+    for port in read_ports(find(SAT + "/Comms"), ["station", "sending"]).ports { c[port.name] = port.value; }
+    if c.station == () || c.sending == () { return; }
+    let receiver = if c.sending > 0.0 { c.station.round().to_int() } else { 0 };
+    if receiver == this.receiver { return; }
+    this.receiver = receiver;
+    let batches = [];
+    let names = stations();
+    for i in 0..names.len() {
+        let marker = find("/CubeSatLeo/GroundStations/" + names[i] + "/Receiving");
+        batches.push(#{ target: marker, writes: [#{ property: "visibility", value: #{ Bool: #{ value: i + 1 == receiver } } }] });
+    }
+    check("Receiving station", cmd("SetSceneView", #{ batches: batches }));
 }
 
 fn aim_at(goal) {
@@ -217,6 +238,7 @@ fn on_start(me, ctx) {
     this.counts = "";
     this.contact = false;  // the ground station sees the CubeSat
     this.passes = 0;
+    this.receiver = ();    // number of the station shown as receiving, 0 for none
     this.aos = ();         // Julian date the current pass began
     this.last_pass = "";
     this.pass_shown = "";
@@ -256,6 +278,7 @@ fn on_tick(me, ctx) {
     this.show_step();
     this.show_counts();
     this.show_passes();
+    this.show_receiver();
     let light = read_ports(find(SAT + "/Power"), ["sunlight_percent"]).ports[0].value;
     let light = if light == () { "" } else if light > 99.0 { "sunlight" }
         else if light < 1.0 { "Earth's shadow" } else { "partial shadow" };
