@@ -1,0 +1,22 @@
+# A sharper, cloud-free Earth for this Twin: twice the detail of LunCoSim's own
+# map, 5 km a pixel at the equator. NASA Blue Marble Next Generation, December
+# 2004, topography and bathymetry. NASA imagery is in the public domain:
+# https://www.nasa.gov/nasa-brand-center/images-and-media/
+# LunCoSim downloads and prepares it when the Twin opens and shows its own map
+# until then. The files live in the shared cache, not in this repository.
+
+[earth_8k]
+name = "Earth Blue Marble, 8192 x 4096 (NASA Next Generation)"
+url = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/december/world.topo.bathy.200412.3x21600x10800.jpg"
+dest = "textures/earth_8k_source.jpg"
+sha256 = "3006c58b1272362db0a8c2df02dc07cea4b12dfe820b7dc4a159a075caf5d4d4"
+shared = true
+auto = true
+
+[earth_8k.process]
+kind = "texture"
+target_resolution = [8192, 4096]
+output = "textures/earth_8k.png"
+
+[earth_8k.body]
+naif_id = 399

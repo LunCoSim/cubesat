@@ -294,6 +294,7 @@ run them.
 ## Layout
 
 - `twin.toml`: the Twin manifest
+- `Assets.toml`: the sharper Earth map (NASA Blue Marble, 8192 x 4096), which LunCoSim downloads and prepares when the twin opens
 - `sim/scenes/`: scenes
 - `sim/components/`: the CubeSat and its parts
 - `sim/models/`: Modelica models
