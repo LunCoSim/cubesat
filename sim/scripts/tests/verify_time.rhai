@@ -41,8 +41,7 @@ fn off_nadir() {
     let q = cubesat_checks::outputs("Attitude", ["q_x", "q_y", "q_z", "q_w"]);
     let e = cubesat_checks::outputs("Surroundings/ToEarth", ["direction_x", "direction_y", "direction_z"]);
     let up = qrot([q.q_x, q.q_y, q.q_z, q.q_w], [0.0, 1.0, 0.0]);
-    let cosine = -(up[0] * e.direction_x + up[1] * e.direction_y + up[2] * e.direction_z);
-    acos(if cosine > 1.0 { 1.0 } else { cosine }) * 57.29578
+    vlen(vadd(up, [e.direction_x, e.direction_y, e.direction_z])) * 57.29578  // small angles
 }
 
 fn on_tick(me, ctx) {

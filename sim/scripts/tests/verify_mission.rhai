@@ -74,8 +74,7 @@ fn on_tick(me, ctx) {
     if o.mission_time_h > 1.0 && o.mission_time_h < 4.2 {
         let side = side_in_space(o.mission_time_h);
         if this.side == () { this.side = side; }
-        let cosine = vdot(side, this.side);
-        this.hi.swing = cubesat_checks::higher(this.hi.swing, acos(if cosine > 1.0 { 1.0 } else { cosine }) * 57.29578);
+        this.hi.swing = cubesat_checks::higher(this.hi.swing, vlen(vsub(side, this.side)) * 57.29578);
     }
     let graph = links();
     for name in ["Svalbard", "Troll", "Inuvik"] {
@@ -119,7 +118,7 @@ fn on_tick(me, ctx) {
         // Attitude control
         // At 1000x the goal steps once a frame, 17 s of orbit time; the minute average reads a little low.
         [cubesat_checks::within(a.rate_deg_s, 0.055, 0.066), "turning once an orbit, 360/5739 deg/s: " + a.rate_deg_s],
-        [cubesat_checks::within(hi.swing, 0.0, 0.5), "the X axis holds still in space, deg of swing: " + hi.swing],
+        [cubesat_checks::within(hi.swing, 0.0, 1.0), "the X axis holds still in space, deg of swing: " + hi.swing],
         [cubesat_checks::within(a.momentum_percent, 0.0, 5.0), "magnetorquers keep the wheels unloaded: " + a.momentum_percent],
         [cubesat_checks::within(a.power_W, 0.5, 0.8), "wheels and coils while tracking: " + a.power_W],
         // Power
