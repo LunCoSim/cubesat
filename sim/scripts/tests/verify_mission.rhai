@@ -10,11 +10,13 @@ const HOURS = 24.0;
 
 fn simulation_dependencies(me, ctx) {
     let ids = [];
-    for name in ["OrbitInfo", "Attitude", "Power", "Thermal", "Payload", "Svalbard", "Troll", "Inuvik", "Comms"] {
+    for name in ["OrbitInfo", "Attitude", "Power", "Thermal", "Payload", "Downlink", "Comms"] {
         ids.push(find_path(SAT + "/" + name));
     }
-    #{ modelica_entities: ids, entity_reads: ids, entity_writes: [],
-       query_reads: ["ReadPorts", "AnalyzeSysml", "ReadActiveTwinContract"],
+    let nodes = [find_path(SAT + "/Antenna")];
+    for name in ["Svalbard", "Troll", "Inuvik"] { nodes.push(find_path("/CubeSatLeo/GroundStations/" + name)); }
+    #{ modelica_entities: ids, entity_reads: ids + nodes, entity_writes: [],
+       query_reads: ["ReadPorts", "Links", "AnalyzeSysml", "ReadActiveTwinContract"],
        required_inputs: [#{ owner: "sysml.twin-analysis", identity: twin_source_identity() }] }
 }
 
@@ -58,9 +60,9 @@ fn on_tick(me, ctx) {
     this.hi.momentum = cubesat_checks::higher(this.hi.momentum, a.momentum_percent);
     // After the first hour the CubeSat has turned to Earth and tracks it.
     if o.mission_time_h > 1.0 { this.hi.error = cubesat_checks::higher(this.hi.error, a.pointingError_deg); }
+    let graph = links();
     for name in ["Svalbard", "Troll", "Inuvik"] {
-        let e = cubesat_checks::outputs(name, ["elevation_deg"]).elevation_deg;
-        let up = e != () && e > 5.0;
+        let up = linked(graph, find_path(SAT + "/Antenna"), find_path("/CubeSatLeo/GroundStations/" + name));
         if up && !this.seen[name] { this.passes[name] += 1; }
         this.seen[name] = up;
     }

@@ -28,7 +28,7 @@ model CubeSatPower "Electrical power system of the 3U CubeSat: solar array, powe
   parameter Real converterEfficiency = 0.90 "DC-DC converters, bus to loads";
   // Battery: 2S1P Li-ion 18650 cells
   parameter Integer cellsInSeries = 2;
-  parameter Real cellCapacity_Ah(unit="A.h") = 2.9 "One 18650 cell, so the pack holds about 21 Wh";
+  parameter Real cellCapacity_Ah(unit="A.h") = 2.9 "One 18650 cell, so the pack holds about 22 Wh";
   parameter Real packResistance_Ohm(unit="Ohm") = 0.12 "Two cells plus protection and wiring, at 25 degC";
   parameter Real resistanceActivation_K(unit="K") = 3000 "Internal resistance rises in the cold (Arrhenius)";
   parameter Real coulombicEfficiency = 0.995 "Charge stored per charge put in";

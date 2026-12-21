@@ -1,9 +1,14 @@
 // Verification `CubeSat::TimeRates`. The twin starts at its stated epoch and
-// speed with the camera already on Earth; at every speed the orbit clock advances at the rate asked for and the
+// speed, over the right place on Earth, with the camera already on it; at every speed the orbit clock advances at the rate asked for and the
 // Modelica orbit keeps its period; a rate past the limit is refused and
 // changes nothing.
 const START_EPOCH_JD = 2461396.0;
 const PERIOD_S = 5739.0;
+// Under the CubeSat at the epoch, from the elements in the scene by Kepler's
+// equation and sidereal time, worked out apart from the twin: 73.13 S 48.38 W,
+// over the Weddell Sea.
+const START_LATITUDE_DEG = -73.13;
+const START_LONGITUDE_DEG = -48.38;
 
 fn simulation_dependencies(me, ctx) {
     let orbit = find_path("/CubeSatLeo/CubeSat/OrbitInfo");
@@ -16,6 +21,7 @@ fn on_start(me, ctx) {
     this.checks = [];
     this.wait = 0.0;
     this.worst = ();       // largest angle between camera and straight down, first second
+    this.under = ();       // where the CubeSat was first seen
     this.at = -1;          // which rate is being measured; -1 while settling
     this.from = ();
     this.done = false;
@@ -45,12 +51,20 @@ fn on_tick(me, ctx) {
     let rates = [16.0, 1.0, 1000.0, 10000.0, 100000.0];
     if this.at < 0 {
         this.worst = cubesat_checks::higher(this.worst, off_nadir());
+        if this.under == () {
+            let o = cubesat_checks::outputs("OrbitInfo", ["mission_time_h", "latitude_deg", "longitude_deg"]);
+            if o.mission_time_h != () && o.mission_time_h > 0.0 { this.under = o; }
+        }
         if this.wait < 1.0 { return; }
         let now = sample();
         this.checks.push(t_true(now.rate == 16.0, "the twin opens at 16x: " + now.rate));
         let started = (now.jd - START_EPOCH_JD) * 86400.0;
         this.checks.push(t_true(started >= 0.0 && started < 60.0,
             "and at 21 Dec 2026 12:00 TDB: " + started + " s later"));
+        let u = this.under;    // in 4 s it moves a quarter of a degree south and under one west
+        this.checks.push(t_true(u != () && u.mission_time_h * 3600.0 < 4.0
+            && abs(u.latitude_deg - START_LATITUDE_DEG) < 0.5 && abs(u.longitude_deg - START_LONGITUDE_DEG) < 1.5,
+            "over the Weddell Sea, 73.1 S 48.4 W: " + u));
         this.checks.push(t_true(this.worst != () && this.worst < 1.0, "the camera looks at Earth from the start, within 1 deg: " + this.worst));
         this.at = 0; this.from = now; this.wait = 0.0;
         return;

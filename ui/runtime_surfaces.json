@@ -5,6 +5,7 @@
       "id": "cubesat",
       "title": "CubeSat",
       "namespace": "cubesat",
+      "gate": "interactive_scene_view",
       "template": "ui/cubesat.html",
       "stylesheet": "ui/cubesat.css",
       "interactive": true,
@@ -135,6 +136,7 @@
       "id": "orbit",
       "title": "Orbit",
       "namespace": "orbit",
+      "gate": "interactive_scene_view",
       "template": "ui/orbit.html",
       "stylesheet": "ui/cubesat.css",
       "interactive": true,
@@ -311,6 +313,7 @@
       "id": "link",
       "title": "Stations, thermal and attitude",
       "namespace": "link",
+      "gate": "interactive_scene_view",
       "template": "ui/link.html",
       "stylesheet": "ui/cubesat.css",
       "interactive": true,
@@ -318,49 +321,25 @@
       "bindings": {
         "sv": {
           "port": {
-            "prim": "/CubeSatLeo/CubeSat/Svalbard",
-            "name": "elevation_deg",
+            "prim": "/CubeSatLeo/GroundStations/Svalbard/Antenna/YawHead/DishGimbal/DishHead/LinkAperture",
+            "name": "link_satellite_elevation_deg",
             "decimals": 1,
-            "unit": false
-          }
-        },
-        "sv_rate": {
-          "port": {
-            "prim": "/CubeSatLeo/CubeSat/Svalbard",
-            "name": "dataRate_Mbit_s",
-            "decimals": 2,
             "unit": false
           }
         },
         "tr": {
           "port": {
-            "prim": "/CubeSatLeo/CubeSat/Troll",
-            "name": "elevation_deg",
+            "prim": "/CubeSatLeo/GroundStations/Troll/Antenna/YawHead/DishGimbal/DishHead/LinkAperture",
+            "name": "link_satellite_elevation_deg",
             "decimals": 1,
-            "unit": false
-          }
-        },
-        "tr_rate": {
-          "port": {
-            "prim": "/CubeSatLeo/CubeSat/Troll",
-            "name": "dataRate_Mbit_s",
-            "decimals": 2,
             "unit": false
           }
         },
         "in": {
           "port": {
-            "prim": "/CubeSatLeo/CubeSat/Inuvik",
-            "name": "elevation_deg",
+            "prim": "/CubeSatLeo/GroundStations/Inuvik/Antenna/YawHead/DishGimbal/DishHead/LinkAperture",
+            "name": "link_satellite_elevation_deg",
             "decimals": 1,
-            "unit": false
-          }
-        },
-        "in_rate": {
-          "port": {
-            "prim": "/CubeSatLeo/CubeSat/Inuvik",
-            "name": "dataRate_Mbit_s",
-            "decimals": 2,
             "unit": false
           }
         },
@@ -483,6 +462,7 @@
       "id": "data",
       "title": "Payload and data",
       "namespace": "data",
+      "gate": "interactive_scene_view",
       "template": "ui/data.html",
       "stylesheet": "ui/cubesat.css",
       "interactive": true,

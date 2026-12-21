@@ -57,13 +57,13 @@ with what the model leaves out and how much that could change it.
 | Power | Cells with temperature, albedo, peak power tracker and converters, 2S Li-ion with voltage, resistance, CC/CV charging and coulombic efficiency, every load, shedding (`CubeSatPower.mo`) | Converter efficiency with load, battery hysteresis |
 | Thermal | Three nodes: array, structure, battery; heater (`CubeSatThermal.mo`) | Separate boards, conduction paths inside, the camera |
 | Attitude | Rigid body, three wheels with torque and momentum limits, rate-limited quaternion control, magnetorquer unloading, gravity gradient, wheel power (`CubeSatAttitude.mo`) | Sensors and estimation, the magnetic field's direction, aerodynamic and solar torques; above 3000x the loop runs at 3000x, so wheel values there are indicative |
-| Payload | Photo size, processing operations, processor time, energy, cloud screening and compression, day-side imaging (`CubeSatPayload.mo`) | Real cloud cover by region, targets, image quality |
-| Comms | Svalbard, Troll and Inuvik on WGS84, 5 deg mask, S-band link budget with adaptive rate, best station chosen, 8 GB storage, data budget (`CubeSatGroundStation.mo`, `CubeSatComms.mo`) | Station booking and costs, uplink, rain fade, handover gaps |
+| Payload | Photo size, processing operations, processor time, energy, cloud screening and compression, images only on the day side with the camera within 30 deg of straight down (`CubeSatPayload.mo`) | Real cloud cover by region (always half the photos are dropped, so "no photo lost" means none lost to a full store), targets, image quality |
+| Comms | Svalbard, Troll and Inuvik from the station library, visibility and range from the link kernel (spherical Earth, 5 deg mask), nearest station used, S-band link budget with adaptive rate, 8 GB storage, data budget (`CubeSatDownlink.mo`, `CubeSatComms.mo`) | Station booking and costs, set-up time before a pass (60 s each would cost about 6 % of the data), a store that fills over weeks (CS-010 is judged over one day), uplink, rain fade, handover gaps |
 | Geometry | Checked: self-shading at most 0.15 % of full power | Not modelled (too small) |
 | Ageing | Capacity fade with equivalent full cycles, faster when warm | Depth of discharge, calendar ageing, radiation on the cells |
 
-Checks that keep this table honest: `luncosim test-twin --twin .`, two cases
-that run the whole twin at 1000x and check every model while they run together.
+Checks that keep this table honest: `luncosim test-twin --twin .`, which
+runs the whole twin at 1000x and checks every model while they run together.
 
 ## A sentence to reuse
 

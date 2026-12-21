@@ -125,7 +125,12 @@ package CubeSat {
     }
 
     requirement def LinksShown {
-        doc /* The line to a ground station shall show only while the link model has the CubeSat above 5 degrees elevation there, and only the station receiving data shall be marked. Rationale: the picture teaches what the models compute. Verification: test, judged by its own checks. */
+        doc /* The CubeSat shall be drawn where the orbit model has it, and a link to a ground station shall be up only while the CubeSat stands above 5 degrees elevation there. Rationale: the picture teaches what the models compute. Verification: test against geometry worked out independently. */
+        require NoFailedChecks;
+    }
+
+    requirement def MomentumKept {
+        doc /* Bearing friction shall only pass momentum between the reaction wheels and the body; only the magnetorquers and outside torques shall change the total. Rationale: otherwise the magnetorquers look better than they are. Verification: test of the attitude model alone, against the exact decay. */
         require NoFailedChecks;
     }
 
@@ -143,6 +148,7 @@ package CubeSat {
     requirement <'CS-012'> modelsAtEveryRate : ModelsAtEveryRate { subject design : Mission; }
     requirement <'CS-013'> lessonFollowsLearner : LessonFollowsLearner { subject design : Mission; }
     requirement <'CS-014'> linksShown : LinksShown { subject design : Mission; }
+    requirement <'CS-015'> momentumKept : MomentumKept { subject design : Mission; }
 
     satisfy localTime by mission;
     satisfy lifetime by mission;
@@ -158,6 +164,7 @@ package CubeSat {
     satisfy modelsAtEveryRate by mission;
     satisfy lessonFollowsLearner by mission;
     satisfy linksShown by mission;
+    satisfy momentumKept by mission;
 
     verification def MissionMatchesDesign {
         subject design : Mission;
@@ -192,6 +199,10 @@ package CubeSat {
     verification def GroundLinks {
         subject design : Mission;
         objective { verify linksShown; }
+    }
+    verification def WheelsKeepMomentum {
+        subject design : Mission;
+        objective { verify momentumKept; }
     }
 
     // The limits are this study's own design choices, explained in BRIEF.md.

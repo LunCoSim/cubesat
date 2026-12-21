@@ -77,6 +77,7 @@ model CubeSatAttitude
   output Real wheelSpeedY_rpm(unit="rpm");
   output Real wheelSpeedZ_rpm(unit="rpm");
   output Real momentum_percent(unit="1") "Fullest wheel, of its capacity";
+  output Real totalMomentum_uNms(unit="uN.m.s") "Body and wheels together: only an outside torque changes it";
   output Real gravityTorque_uNm(unit="uN.m") "Gravity-gradient torque";
   output Real power_W(unit="W") "Wheels and magnetorquers";
 
@@ -97,6 +98,7 @@ protected
   Real cx, cy, cz "Torque the controller asks of the body";
   Real torqueScale "Scale that keeps the torque within the wheels' limit";
   Real tx, ty, tz "Torque the wheels put on the body";
+  Real fx, fy, fz "Bearing friction: slows a wheel and drags the body the same way";
   Real dx, dy, dz "Magnetorquer torque";
   Real dumpScale;
   Real nx, ny, nz "Earth's direction in body axes";
@@ -124,11 +126,13 @@ equation
   ry = -angleGain*ay/rateLimit;
   rz = -angleGain*az/rateLimit;
 
-  // Inner loop: rate error to torque, with the gyroscopic term cancelled
+  fx = friction*hx/wheelInertia; fy = friction*hy/wheelInertia; fz = friction*hz/wheelInertia;
+
+  // Inner loop: rate error to torque, with the known torques cancelled
   Hx = Jxx*wx + hx; Hy = Jyy*wy + hy; Hz = Jzz*wz + hz;
-  cx = Jxx*rateGain*(rx - wx) + (wy*Hz - wz*Hy) - gx - dx;
-  cy = Jyy*rateGain*(ry - wy) + (wz*Hx - wx*Hz) - gy - dy;
-  cz = Jzz*rateGain*(rz - wz) + (wx*Hy - wy*Hx) - gz - dz;
+  cx = Jxx*rateGain*(rx - wx) + (wy*Hz - wz*Hy) - gx - dx - fx;
+  cy = Jyy*rateGain*(ry - wy) + (wz*Hx - wx*Hz) - gy - dy - fy;
+  cz = Jzz*rateGain*(rz - wz) + (wx*Hy - wy*Hx) - gz - dz - fz;
   torqueScale = max(1, max(abs(cx), max(abs(cy), abs(cz)))/torqueMax);
   // A wheel at its top speed cannot push further the same way
   tx = cx/torqueScale*(if hx*cx < 0 then 1 - min(1, (abs(hx)/momentumMax)^8) else 1);
@@ -150,13 +154,13 @@ equation
   dy = -dumpGain*hy/dumpScale;
   dz = -dumpGain*hz/dumpScale;
 
-  // Euler's equations with wheels (body gets t, wheels get -t), and kinematics
-  Jxx*der(wx) = pace*(tx + gx + dx - (wy*Hz - wz*Hy));
-  Jyy*der(wy) = pace*(ty + gy + dy - (wz*Hx - wx*Hz));
-  Jzz*der(wz) = pace*(tz + gz + dz - (wx*Hy - wy*Hx));
-  der(hx) = pace*(-tx - friction*hx/wheelInertia);
-  der(hy) = pace*(-ty - friction*hy/wheelInertia);
-  der(hz) = pace*(-tz - friction*hz/wheelInertia);
+  // Euler's equations with wheels (body gets t + f, wheels get -t - f), and kinematics
+  Jxx*der(wx) = pace*(tx + fx + gx + dx - (wy*Hz - wz*Hy));
+  Jyy*der(wy) = pace*(ty + fy + gy + dy - (wz*Hx - wx*Hz));
+  Jzz*der(wz) = pace*(tz + fz + gz + dz - (wx*Hy - wy*Hx));
+  der(hx) = pace*(-tx - fx);
+  der(hy) = pace*(-ty - fy);
+  der(hz) = pace*(-tz - fz);
   norm2 = q_x^2 + q_y^2 + q_z^2 + q_w^2;
   der(q_x) = pace*(0.5*(q_w*wx + q_y*wz - q_z*wy) + 0.5*(1 - norm2)*q_x);
   der(q_y) = pace*(0.5*(q_w*wy + q_z*wx - q_x*wz) + 0.5*(1 - norm2)*q_y);
@@ -170,6 +174,7 @@ equation
   wheelSpeedY_rpm = hy/wheelInertia*60/(2*3.141592653589793);
   wheelSpeedZ_rpm = hz/wheelInertia*60/(2*3.141592653589793);
   momentum_percent = 100*max(abs(hx), max(abs(hy), abs(hz)))/momentumMax;
+  totalMomentum_uNms = 1e6*sqrt(Hx^2 + Hy^2 + Hz^2);
   gravityTorque_uNm = 1e6*sqrt(gx^2 + gy^2 + gz^2);
   power_W = 3*wheelIdle_W + (abs(tx*hx) + abs(ty*hy) + abs(tz*hz))/wheelInertia/motorEfficiency
     + friction*(hx^2 + hy^2 + hz^2)/wheelInertia^2

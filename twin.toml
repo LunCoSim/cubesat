@@ -45,3 +45,9 @@ name = "CubeSat::FirstOrbitLesson"
 scene = "sim/scenes/tests/verify_lesson.usda"
 script = "sim/scripts/tests/verify_lesson.rhai"
 verdict_channel = "CUBESAT_LESSON"
+
+[[verification.cases]]
+name = "CubeSat::WheelsKeepMomentum"
+scene = "sim/scenes/tests/verify_wheels.usda"
+script = "sim/scripts/tests/verify_wheels.rhai"
+verdict_channel = "CUBESAT_WHEELS"

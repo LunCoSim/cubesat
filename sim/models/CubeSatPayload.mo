@@ -1,6 +1,6 @@
 model CubeSatPayload "Earth-observation camera and onboard image processing: images, computing, energy and data volume"
-  // A multispectral camera takes an image every sample interval while the
-  // ground below is in daylight. The flight computer processes each image
+  // A multispectral camera takes an image every sample interval while it points
+  // at the ground below and that ground is in daylight. The flight computer processes each image
   // before storing it:
   //   radiometric correction -> cloud detection -> compression (CCSDS 123)
   // Cloudy images are dropped; the rest are compressed into storage
@@ -20,6 +20,7 @@ model CubeSatPayload "Earth-observation camera and onboard image processing: ima
   parameter Real cameraOn_W(unit="W") = 6 "Sensor and readout during an image";
   parameter Real cameraOnTime_s(unit="s") = 5 "Warm-up, exposure and readout";
   parameter Real sunZenithMax_deg(unit="deg") = 80 "Images only with the Sun at least 10 deg above the ground's horizon";
+  parameter Real offNadirMax_deg(unit="deg") = 30 "Images only with the camera this close to straight down";
   // Onboard processing
   parameter Real opsPerSample = 150 "Correction, cloud detection and compression, operations per sample";
   parameter Real processorRate_GOPS = 2.0 "Sustained rate of the flight computer, 1e9 operations per second";
@@ -30,14 +31,15 @@ model CubeSatPayload "Earth-observation camera and onboard image processing: ima
   input Real clock_rate = 1 "Orbit seconds per simulation second";
   input Real sample_interval_s(unit="s") = 30 "Time between images, set from the twin's panel; at least one image long";
   input Real duty = 1 "Payload duty the power system allows (low-charge shedding), 0..1";
-  input Real sun_direction_x = 0 "Unit vector to the Sun, any frame shared with earth_direction";
+  input Real sun_direction_x = 0 "Unit vector to the Sun, body axes; the camera looks along -Y";
   input Real sun_direction_y = 1;
   input Real sun_direction_z = 0;
-  input Real earth_direction_x = 0 "Unit vector to Earth's centre";
+  input Real earth_direction_x = 0 "Unit vector to Earth's centre, body axes";
   input Real earth_direction_y = -1;
   input Real earth_direction_z = 0;
 
-  output Real imaging "1 while the ground below is in daylight and the payload is on";
+  output Real imaging "1 while the camera sees the ground below in daylight and the payload is on";
+  output Real off_nadir_deg(unit="deg") "Angle between the camera and straight down";
   output Real readings_per_s(unit="1/s") "Images per orbit second";
   output Real measurements "Images taken since the start (whole images: round down)";
   output Real kept "Images kept after cloud detection";
@@ -59,7 +61,8 @@ protected
 equation
   interval_s = max(cameraOnTime_s, sample_interval_s);
   sunZenith = -(sun_direction_x*earth_direction_x + sun_direction_y*earth_direction_y + sun_direction_z*earth_direction_z);
-  imaging = if sunZenith > cos(sunZenithMax_deg*pi/180) and duty > 0 then 1 else 0;
+  off_nadir_deg = acos(max(-1, min(1, -earth_direction_y)))*180/pi;
+  imaging = if sunZenith > cos(sunZenithMax_deg*pi/180) and off_nadir_deg < offNadirMax_deg and duty > 0 then 1 else 0;
   readings_per_s = imaging*duty/interval_s;
   der(taken) = clock_rate*readings_per_s;
   measurements = taken;

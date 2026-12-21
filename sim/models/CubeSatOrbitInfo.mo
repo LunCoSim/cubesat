@@ -5,6 +5,7 @@ model CubeSatOrbitInfo "What a flight dynamics console shows about the orbit, fr
   // plain Modelica, so the same file also runs in OpenModelica.
   parameter Real mu(unit = "m3/s2") = 3.986004418e14 "Earth's gravitational parameter";
   parameter Real R(unit = "m") = 6378137.0 "Earth's equatorial radius";
+  parameter Real deltaT_s(unit = "s") = 69.184 "TDB minus UT1, near enough for sidereal time";
   parameter Real epoch_s(unit = "s") = 851126400.0 "Start of the mission, seconds since J2000 (21 Dec 2026 12:00)";
   // Drag: exponential atmosphere of Vallado (Fundamentals of Astrodynamics,
   // table 8-4, mean solar activity) and the CubeSat's ballistic coefficient.
@@ -43,8 +44,8 @@ model CubeSatOrbitInfo "What a flight dynamics console shows about the orbit, fr
   output Real period_min(unit = "min");
   output Real perigee_km(unit = "km") "Perigee height above the equatorial radius";
   output Real apogee_km(unit = "km") "Apogee height above the equatorial radius";
-  output Real ltan_h(unit = "h") "Local solar time at the ascending node";
-  output Real ltdn_h(unit = "h") "Local solar time at the descending node, as sun-synchronous orbits are quoted";
+  output Real ltan_h(unit = "h") "Mean local solar time at the ascending node";
+  output Real ltdn_h(unit = "h") "Mean local solar time at the descending node, as sun-synchronous orbits are quoted";
   output Real beta_deg(unit = "deg") "Sun's angle above the orbit plane";
   output Real eclipse_min(unit = "min") "Time in Earth's shadow per orbit";
   output Real in_shadow "1 inside Earth's shadow (cylinder model), else 0";
@@ -75,7 +76,7 @@ protected
   Real sx "Unit vector to the Sun";
   Real sy;
   Real sz;
-  Real sun_ra_deg;
+  Real mean_sun_deg "Right ascension of the mean Sun, which clocks follow";
   Real along "Position along the Sun's direction";
   Real beta_limit "Beta above which the orbit has no eclipse";
   Real anomaly "True anomaly, -180..180 deg";
@@ -110,7 +111,7 @@ equation
     /max(1e-9, decay_m_day)/365.25;
   speed_km_s = v/1000;
   d = celestial_time_s/86400;
-  gmst = (280.46061837 + 360.98564736629*d)*deg;
+  gmst = (280.46061837 + 360.98564736629*(d - deltaT_s/86400))*deg;
   latitude_deg = asin(max(-1, min(1, position_z/r)))/deg;
   longitude_deg = atan2(sin(atan2(position_y, position_x) - gmst), cos(atan2(position_y, position_x) - gmst))/deg;
   mission_time_h = (celestial_time_s - epoch_s)/3600;
@@ -140,8 +141,9 @@ equation
   sx = cos(sun_lon);
   sy = cos(obliquity)*sin(sun_lon);
   sz = sin(obliquity)*sin(sun_lon);
-  sun_ra_deg = atan2(sy, sx)/deg;
-  ltan_h = mod(12 + (raan_deg - sun_ra_deg)/15, 24);
+  // The true Sun runs up to 16 min ahead of or behind the mean one over the year
+  mean_sun_deg = 280.459 + 0.98564736*d;
+  ltan_h = mod(12 + (raan_deg - mean_sun_deg)/15, 24);
   ltdn_h = mod(ltan_h + 12, 24);
   beta_deg = asin(max(-1, min(1, (hx*sx + hy*sy + hz*sz)/hn)))/deg;
 

@@ -1,7 +1,8 @@
 // Verification `CubeSat::LimitsShowUp`. Drives the twin through its panel's
 // actions, as a user would, and checks that the models show the trade-offs:
 //  1. Panels to the Sun for three orbits: more solar power, the battery stays
-//     full, the antenna faces away from the stations.
+//     full, the antenna faces away from the stations, and no photo is taken
+//     while the camera points away from the ground.
 //  2. Back to Earth with a photo every 5 s for a day: the payload makes far
 //     more data than the stations can take, the 8 GB store fills and photos
 //     are lost, and the battery still holds above its limit.
@@ -11,7 +12,7 @@ const END_HOURS = 29.0;
 
 fn simulation_dependencies(me, ctx) {
     let ids = [];
-    for name in ["OrbitInfo", "Attitude", "Power", "Thermal", "Payload", "Svalbard", "Troll", "Inuvik", "Comms"] {
+    for name in ["OrbitInfo", "Attitude", "Power", "Thermal", "Payload", "Downlink", "Comms"] {
         ids.push(find_path(SAT + "/" + name));
     }
     #{ modelica_entities: ids, entity_reads: ids, entity_writes: [],
@@ -38,6 +39,8 @@ fn on_start(me, ctx) {
     this.sun_rate = 0.0;
     this.fast_battery = 100.0;
     this.busy = 0.0;
+    this.away = 0;
+    this.space_photos = 0;
 }
 
 fn on_tick(me, ctx) {
@@ -60,6 +63,11 @@ fn on_tick(me, ctx) {
         if p.solarPower_W != () && p.solarPower_W > this.sun_power { this.sun_power = p.solarPower_W; }
         let r = cubesat_checks::outputs("Comms", ["dataRate_Mbit_s"]).dataRate_Mbit_s;
         if r != () && r > this.sun_rate { this.sun_rate = r; }
+        let photo = cubesat_checks::outputs("Payload", ["off_nadir_deg", "readings_per_s"]);
+        if photo.off_nadir_deg != () && photo.off_nadir_deg > 30.0 {
+            this.away += 1;
+            if photo.readings_per_s > 0.0 { this.space_photos += 1; }
+        }
         if h >= SUN_HOURS {
             action("cubesat.earth");
             action("cubesat.every5");
@@ -81,6 +89,8 @@ fn on_tick(me, ctx) {
         [cubesat_checks::within(this.sun_power, 35.0, 60.0), "full sunlight on cold panels at eclipse exit, with albedo: " + this.sun_power],
         [cubesat_checks::within(this.sun_battery, 80.0, 100.0), "battery stays near full with the panels to the Sun: " + this.sun_battery],
         [cubesat_checks::within(this.sun_rate, 0.0, 2.0), "antenna turned away: the link drops below its 4 Mbit/s top rate: " + this.sun_rate],
+        [this.away > 100 && this.space_photos == 0,
+            "no photos with the camera over 30 deg from the ground below: " + this.space_photos + " of " + this.away + " steps"],
         [c.made_MB_day != () && c.capacity_MB_day != () && c.made_MB_day > 2.0 * c.capacity_MB_day,
             "a photo every 5 s makes over twice what the stations take: " + c.made_MB_day + " vs " + c.capacity_MB_day],
         [cubesat_checks::within(c.storage_percent, 99.0, 100.1), "the 8 GB store fills: " + c.storage_percent],

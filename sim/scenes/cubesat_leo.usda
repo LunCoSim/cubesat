@@ -264,64 +264,22 @@ def Xform "CubeSatLeo" (
             double outputs:heaterPower_out_W
         }
 
-        # Ground station SvalSat, Svalbard, Norway: sees every polar orbit.
-        def Scope "Svalbard" (
+        # What rate the link to the station in view carries. LunCoSim's link
+        # kernel finds that station among all in the scene.
+        def Scope "Downlink" (
             prepend apiSchemas = ["LunCoProgramAPI"]
         )
         {
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @../models/CubeSatGroundStation.mo@
-            custom double parameters:station_lat_deg = 78.229
-            custom double parameters:station_lon_deg = 15.407
-            custom double parameters:station_height_m = 500
-            double inputs:celestial_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
-            double inputs:position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
-            double inputs:position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
-            double inputs:position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
+            uniform asset info:sourceAsset = @../models/CubeSatDownlink.mo@
+            double inputs:range_m.connect = </CubeSatLeo/CubeSat/Antenna.outputs:link_earth_range_m>
+            double inputs:connected.connect = </CubeSatLeo/CubeSat/Antenna.outputs:link_earth_connected>
+            double inputs:earth_distance.connect = </CubeSatLeo/CubeSat/Surroundings/ToEarth.outputs:range_m>
             double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_y>
             double outputs:dataRate_Mbit_s
-            double outputs:elevation_deg
         }
 
-        # Ground station TrollSat, Antarctica: the southern half of the polar orbits.
-        def Scope "Troll" (
-            prepend apiSchemas = ["LunCoProgramAPI"]
-        )
-        {
-            uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @../models/CubeSatGroundStation.mo@
-            custom double parameters:station_lat_deg = -72.012
-            custom double parameters:station_lon_deg = 2.535
-            custom double parameters:station_height_m = 1270
-            double inputs:celestial_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
-            double inputs:position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
-            double inputs:position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
-            double inputs:position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
-            double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_y>
-            double outputs:dataRate_Mbit_s
-            double outputs:elevation_deg
-        }
-
-        # Ground station Inuvik, Canada: a third polar site, half a world from Svalbard.
-        def Scope "Inuvik" (
-            prepend apiSchemas = ["LunCoProgramAPI"]
-        )
-        {
-            uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @../models/CubeSatGroundStation.mo@
-            custom double parameters:station_lat_deg = 68.318
-            custom double parameters:station_lon_deg = -133.549
-            custom double parameters:station_height_m = 60
-            double inputs:celestial_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
-            double inputs:position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
-            double inputs:position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
-            double inputs:position_z.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_z>
-            double inputs:earth_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing/ToEarth.outputs:direction_y>
-            double outputs:dataRate_Mbit_s
-            double outputs:elevation_deg
-        }
-
-        # The radio and onboard storage: sends to the best station in view and
+        # The radio and onboard storage: sends to the station in view and
         # keeps the data budget.
         def Scope "Comms" (
             prepend apiSchemas = ["LunCoProgramAPI"]
@@ -332,16 +290,12 @@ def Xform "CubeSatLeo" (
             double inputs:clock_rate = 1
             double inputs:data_in_Mbit_s.connect = </CubeSatLeo/CubeSat/Payload.outputs:data_out_Mbit_s>
             double inputs:transmit_allowed.connect = </CubeSatLeo/CubeSat/Power.outputs:transmit_allowed>
-            double inputs:rate_1.connect = </CubeSatLeo/CubeSat/Svalbard.outputs:dataRate_Mbit_s>
-            double inputs:elevation_1.connect = </CubeSatLeo/CubeSat/Svalbard.outputs:elevation_deg>
-            double inputs:rate_2.connect = </CubeSatLeo/CubeSat/Troll.outputs:dataRate_Mbit_s>
-            double inputs:elevation_2.connect = </CubeSatLeo/CubeSat/Troll.outputs:elevation_deg>
-            double inputs:rate_3.connect = </CubeSatLeo/CubeSat/Inuvik.outputs:dataRate_Mbit_s>
-            double inputs:elevation_3.connect = </CubeSatLeo/CubeSat/Inuvik.outputs:elevation_deg>
+            double inputs:rate_Mbit_s.connect = </CubeSatLeo/CubeSat/Downlink.outputs:dataRate_Mbit_s>
             double outputs:radio_power_W
         }
 
-        # The antenna's end of the lines to the stations in view.
+        # The antenna: an end point of the links LunCoSim computes and draws to
+        # the stations in view.
         def Xform "Antenna" (
             prepend apiSchemas = ["LunCoLinkAPI"]
         )
@@ -357,7 +311,10 @@ def Xform "CubeSatLeo" (
                 {
                     over "Driver"
                     {
-                        custom float lunco:param:width = 0.006
+                        # This twin is about its links: show them unless the
+                        # viewer hides them.
+                        custom float lunco:param:showByDefault = 1
+                        custom float lunco:param:width = 0.001
                         # About three pixels wide from any distance.
                         custom float lunco:param:widthCamFrac = 0.0006
                         # All the way to the station: at most 2700 km at 5 degrees.
@@ -367,45 +324,38 @@ def Xform "CubeSatLeo" (
                 }
             }
         }
+
+        # Where the CubeSat points, in every simulation step.
+        def Scope "Guidance" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../scripts/guidance.rhai@
+        }
     }
 
-    # The three ground stations on the globe, all real sites that serve polar
-    # orbits, at their published positions. The same numbers are in the link
-    # models above; CubeSat::GroundLinks checks that both agree.
+    # The ground stations: real sites from LunCoSim's station library, which owns
+    # their positions. A station added here takes part in the links, the passes
+    # and the data budget; nothing else names it but the readout panel.
     def Scope "GroundStations"
     {
-        # KSAT, Norway: the largest polar station. FCC filing: 78 14 N, 15 24 E.
-        def Xform "Svalbard" (
-            prepend references = @../components/ground_station.usda@</GroundStation>
+        def "Svalbard" (
+            prepend references = @lunco://structures/ground_stations/svalsat.usda@
         )
         {
-            custom string ui:displayName = "SvalSat, Svalbard"
-            double lunco:anchor:lat = 78.229
-            double lunco:anchor:lon = 15.407
-            double lunco:anchor:height = 500
         }
 
-        # KSAT at Norway's Troll research station. FCC filing: 72 00 S, 2 32 E.
-        def Xform "Troll" (
-            prepend references = @../components/ground_station.usda@</GroundStation>
+        def "Troll" (
+            prepend references = @lunco://structures/ground_stations/trollsat.usda@
         )
         {
-            custom string ui:displayName = "TrollSat, Antarctica"
-            double lunco:anchor:lat = -72.012
-            double lunco:anchor:lon = 2.535
-            double lunco:anchor:height = 1270
         }
 
-        # Inuvik Satellite Station Facility, Canada, shared by several operators.
-        # SSC's published position: 68.32 N, 133.54 W.
-        def Xform "Inuvik" (
-            prepend references = @../components/ground_station.usda@</GroundStation>
+        def "Inuvik" (
+            prepend references = @lunco://structures/ground_stations/inuvik.usda@
         )
         {
-            custom string ui:displayName = "Inuvik, Canada"
-            double lunco:anchor:lat = 68.318
-            double lunco:anchor:lon = -133.549
-            double lunco:anchor:height = 60
         }
     }
 

@@ -1,60 +1,42 @@
 # CubeSat twin
 
-A [LunCoSim](https://github.com/LunCoSim/lunco-sim) digital twin of a 3U
-Earth-observation CubeSat in a sun-synchronous orbit (about 550 km): orbit,
-pointing, power, thermal, payload and data, the ground link and battery health,
-each a Modelica model, coupled in one scene and run in real time or up to 1000
-times faster.
+Fly a small satellite around the Earth on your own computer, and see how its
+orbit, power, temperature, camera and radio depend on each other.
 
-| Subsystem | Model | What it computes |
-|---|---|---|
-| Orbit | `LunCo.Orbits.SecularOrbit` (prim `CubeSat/Orbit`), `sim/models/CubeSatOrbitInfo.mo` | position and speed, two-body plus J2 drift; elements, LTDN, beta angle, eclipse, drag decay and lifetime |
-| Pointing | `sim/models/CubeSatAttitude.mo` | rigid body, three reaction wheels, quaternion feedback control, magnetorquer unloading, gravity-gradient torque, wheel power |
-| Power | `sim/models/CubeSatPower.mo` | solar array with albedo and temperature, peak power tracker, 2S Li-ion battery (voltage, current, CC/CV charging), every load, low-charge shedding |
-| Thermal | `sim/models/CubeSatThermal.mo` | solar array, structure and battery temperatures from sunlight, albedo, Earth infrared and the electronics; battery heater |
-| Payload | `sim/models/CubeSatPayload.mo` | photos on the day side; size, processing operations, processor time and energy per photo; processor load |
-| Ground link | `sim/models/CubeSatGroundStation.mo` (Svalbard, Troll, Inuvik), `sim/models/CubeSatComms.mo` | station visibility and S-band link budget per station; the radio sends to the best one; storage and the data budget |
-| Health | `sim/models/CubeSatPower.mo` | equivalent charge cycles and capacity fade, faster when warm |
+![The CubeSat over Antarctica, sending data to the Troll ground station](media/cubesat.jpg)
 
-| Other parts | File |
-|---|---|
-| 3U spacecraft with four deployed panels | `sim/components/cubesat_3u.usda` |
-| Scene: Earth, Sun, stars, the CubeSat and its models, wired together | `sim/scenes/cubesat_leo.usda` |
-| Subsystem diagram (Systems view, named view "CubeSat subsystems") | `sim/scenes/cubesat_leo.lunco-view.toml` |
-| Guidance (where to point), camera, buttons | `sim/scripts/cubesat.rhai` |
-| Four panels: mission and power, payload and data, orbit, stations, thermal and attitude | `ui/` |
-| Tests: the whole twin, run headless at 1000x, checked in Rhai | `sim/scenes/tests/`, `sim/scripts/tests/` |
-| Skill: how to state what the model leaves out | `skills/mission-model-limits/SKILL.md` |
-| Exercise: battery energy during one observation | `sim/models/CubeSatObservation.mo` |
-| First orbit model, integrated two-body plus J2; kept for the workshop, not used by the scene | `sim/models/CubeSatOrbit.mo` |
+## Install and open
 
-## Run it in LunCoSim
+You need two things: the LunCoSim program and this folder.
 
-1. Install a LunCoSim [nightly build](https://github.com/LunCoSim/lunco-sim-updates/releases)
-   made after 20 December 2026. The orbit line, the axes and the camera that
-   flies with the CubeSat are newer than that.
-2. Clone this repository:
+1. **Download LunCoSim.** Open the
+   [LunCoSim downloads page](https://github.com/LunCoSim/lunco-sim-updates#readme)
+   and take the newest file for your computer:
 
-       git clone https://github.com/LunCoSim/cubesat.git
+   | Your computer | File | What to do with it |
+   |---|---|---|
+   | Windows | `LunCoSim-Windows-x86_64.msi` | Open it. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**: the test builds are not signed. |
+   | Mac with an Apple chip (M1 or newer) | `LunCoSim-macOS-Apple-Silicon.pkg` | Open it and follow the installer. |
+   | Mac with an Intel chip | `LunCoSim-macOS-Intel.pkg` | Open it and follow the installer. |
+   | Linux | `LunCoSim-Linux-x86_64.AppImage` | Make it executable: `chmod +x LunCoSim-Linux-x86_64.AppImage`. Then open it. |
 
-3. In LunCoSim choose **File -> Open Folder/Twin...** and select the `cubesat`
-   folder. The default scene `sim/scenes/cubesat_leo.usda` opens.
+2. **Download this twin.** On <https://github.com/LunCoSim/cubesat> choose
+   **Code**, then **Download ZIP**, and unpack the ZIP file. If you use git:
+   `git clone https://github.com/LunCoSim/cubesat.git`.
 
-From a LunCoSim source checkout, run the built binary with the Twin's scene
-(no rebuild needed):
+3. **Open the twin.** Start LunCoSim, choose **File > Open Folder/Twin...** and
+   pick the unpacked folder, the one with `twin.toml` in it. The clock starts
+   when everything is loaded.
 
-    cd <lunco-sim checkout>
-    LUNCO_ASSET_ROOT=$PWD/assets ./target/release/luncosim \
-      --scene /full/path/to/cubesat/sim/scenes/cubesat_leo.usda
+**It does not start, or parts are missing?** Your LunCoSim is older than this
+twin. Nightly builds up to 21 December 2026, 08:07 UTC, are too old: install the
+newest one.
 
-Headless, with the HTTP API on port 4101 (for tests and telemetry):
+**First steps.** Choose **Scenarios > Tutorials > CubeSat > First orbit** for a
+lesson of about 8 minutes. Or press **Whole Earth** on the right to see the
+orbit, and **1000x** to watch a day pass in a minute and a half.
 
-    LUNCO_ASSET_ROOT=$PWD/assets ./target/release/luncosim --no-ui --api 4101 \
-      --scene /full/path/to/cubesat/sim/scenes/cubesat_leo.usda
-
-Check that the files parse, without a window:
-
-    luncosim --validate sim/components/cubesat_3u.usda sim/scenes/cubesat_leo.usda sim/models/*.mo
+![The whole Earth, with the orbit and the link to a ground station](media/whole_earth.jpg)
 
 ## What you see
 
@@ -67,9 +49,9 @@ the camera looks along -Y.
 observation satellite: the camera (-Y) looks straight down and X stays on the
 orbit normal, so the CubeSat turns about X once per orbit (0.063 deg/s) and
 keeps the same face to Earth. "Panels to Sun" turns the panels' normal (+Y) to
-the Sun for the most power, the mode a CubeSat uses to charge. The twin's
-program only says where to point; the attitude model's reaction wheels turn the
-body there, at 2 deg/s at most, and the Body follows the model.
+the Sun for the most power, the mode a CubeSat uses to charge. The guidance
+program only says where to point, in every simulation step; the attitude model's
+reaction wheels turn the body there, at 2 deg/s at most, and the Body follows the model.
 
 **CubeSat panel** (right): UTC, mission time, orbit number, time rate, how
 much orbit time a step covers, the views, the attitude modes, the photo interval, photos this orbit and in all,
@@ -96,7 +78,7 @@ view, data on board and on the ground, and data lost to a full store.
 |---|---|
 | Position | altitude, inertial speed, latitude and longitude under the CubeSat, a chart of the latitude (the ground track's swing between the poles) |
 | Elements | osculating semi-major axis, eccentricity, inclination, RAAN, true anomaly and the argument of latitude u (the angle from the ascending node, the useful one for a near-circular orbit) |
-| Orbit and Sun | period, perigee and apogee heights, LTDN (local time at the descending node, how sun-synchronous orbits are quoted), beta angle (the Sun above the orbit plane) and the minutes of eclipse per orbit |
+| Orbit and Sun | period, perigee and apogee heights, LTDN (mean local solar time at the descending node, how sun-synchronous orbits are quoted), beta angle (the Sun above the orbit plane) and the minutes of eclipse per orbit |
 | Drag | orbit decay per day and the lifetime it gives, at mean solar activity |
 
 These are the quantities flight dynamics tools (STK, GMAT, FreeFlyer, NASA
@@ -190,8 +172,8 @@ exact integral from 400 to 700 km). Over a day in nadir pointing: array -55 to
 ## Payload and data
 
 `CubeSatPayload.mo`. A 2048 x 2048, four-band, 12-bit camera: 25.2 MB a photo.
-Photos are taken only with the Sun 10 deg or more above the ground below, every
-sample interval. The flight computer (2 G operations a second, dual Cortex-A9
+Photos are taken every sample interval, only with the camera within 30 deg of
+straight down and the Sun 10 deg or more above the ground below. The flight computer (2 G operations a second, dual Cortex-A9
 class) corrects, screens for cloud and compresses each photo: 150 operations a
 sample, 2.5 G operations, 1.26 s; half the photos are dropped as cloudy and the
 rest stored at 3.5 : 1, 7.2 MB. Camera 6 W for 5 s plus 2.5 W while
@@ -208,18 +190,24 @@ Three real sites that serve polar orbits:
 | TrollSat | Antarctica, 72.012 S 2.535 E | KSAT | the same filing |
 | Inuvik Satellite Station Facility | Canada, 68.318 N 133.549 W | shared by several, SSC among them | [SSC](https://sscspace.com/services/satellite-ground-stations/our-stations/inuvik-station/) |
 
-On the globe each one is a blue dot with its name. While a station sees the
-CubeSat above 5 deg, a green line joins them; the one the radio sends to turns
-green. The antennas and rates in the model are typical values, not a quote from
-these operators.
+They are references to LunCoSim's station library
+(`lunco://structures/ground_stations/`), which owns their positions. Its link
+kernel works out which of them see the CubeSat above 5 deg, and how far it is.
+To add a station, reference another file under `/CubeSatLeo/GroundStations`:
+the links, passes, radio and data budget then include it.
 
-`CubeSatGroundStation.mo`, one per station. Each sits on the WGS84 ellipsoid
-turning with Earth and computes the CubeSat's elevation (mask 5 deg) and an
+On the globe each one is a blue dot with its name. While a station sees the
+CubeSat, a green line joins them and the dot turns green. Settings,
+Communication lines, hides the lines. The antennas and rates in the model are
+typical values, not a quote from these operators.
+
+`CubeSatDownlink.mo` turns the distance to the nearest station in view into an
 S-band link budget: 1 W through a 6.5 dBi patch on the camera side, free-space and
 atmospheric loss, a 3.7 m dish (G/T 11 dB/K), QPSK rate 1/2 with 3 dB margin.
 The radio picks the highest of its rates, 0.25 to 4 Mbit/s, the link supports.
+The kernel takes Earth as a sphere, so a pass can start a few seconds off.
 
-`CubeSatComms.mo`: the radio sends to the station with the best rate, while
+`CubeSatComms.mo`: the radio sends to that station while
 there is data and the battery allows it; 8 GB of storage. Over a day: about 14
 Svalbard, 12 Troll and 11 Inuvik passes, a station in view 20 % of the time,
 and the three could take 6.9 GB, half again what the payload makes. With a photo
@@ -256,6 +244,52 @@ The CubeSat panel on the right has the controls, time and power. The buttons at
 the top left switch the readouts: Orbit, Payload, Stations. Everything fits a
 1920 x 1080 screen.
 
+# For developers
+
+Each subsystem is a Modelica model, coupled in one scene and run in real time or
+faster.
+
+| Subsystem | Model | What it computes |
+|---|---|---|
+| Orbit | `LunCo.Orbits.SecularOrbit` (prim `CubeSat/Orbit`), `sim/models/CubeSatOrbitInfo.mo` | position and speed, two-body plus J2 drift; elements, LTDN, beta angle, eclipse, drag decay and lifetime |
+| Pointing | `sim/models/CubeSatAttitude.mo` | rigid body, three reaction wheels, quaternion feedback control, magnetorquer unloading, gravity-gradient torque, wheel power |
+| Power | `sim/models/CubeSatPower.mo` | solar array with albedo and temperature, peak power tracker, 2S Li-ion battery (voltage, current, CC/CV charging), every load, low-charge shedding |
+| Thermal | `sim/models/CubeSatThermal.mo` | solar array, structure and battery temperatures from sunlight, albedo, Earth infrared and the electronics; battery heater |
+| Payload | `sim/models/CubeSatPayload.mo` | photos on the day side; size, processing operations, processor time and energy per photo; processor load |
+| Ground link | LunCoSim's link kernel and station library, `sim/models/CubeSatDownlink.mo`, `sim/models/CubeSatComms.mo` | which station sees the CubeSat, and how far it is; the S-band link budget; storage and the data budget |
+| Health | `sim/models/CubeSatPower.mo` | equivalent charge cycles and capacity fade, faster when warm |
+
+| Other parts | File |
+|---|---|
+| 3U spacecraft with four deployed panels | `sim/components/cubesat_3u.usda` |
+| Scene: Earth, Sun, stars, the CubeSat and its models, wired together | `sim/scenes/cubesat_leo.usda` |
+| Subsystem diagram (Systems view, named view "CubeSat subsystems") | `sim/scenes/cubesat_leo.lunco-view.toml` |
+| Camera, buttons and panel texts | `sim/scripts/cubesat.rhai` |
+| Guidance: where to point, in every simulation step | `sim/scripts/guidance.rhai` |
+| Four panels: mission and power, payload and data, orbit, stations, thermal and attitude | `ui/` |
+| Tests: the whole twin, run headless at 1000x, checked in Rhai | `sim/scenes/tests/`, `sim/scripts/tests/` |
+| Skill: how to state what the model leaves out | `skills/mission-model-limits/SKILL.md` |
+| Exercise: battery energy during one observation | `sim/models/CubeSatObservation.mo` |
+| First orbit model, integrated two-body plus J2; kept for the workshop, not used by the scene | `sim/models/CubeSatOrbit.mo` |
+
+## Run from the command line
+
+From a LunCoSim source checkout, run the built binary with the Twin's scene
+(no rebuild needed):
+
+    cd <lunco-sim checkout>
+    LUNCO_ASSET_ROOT=$PWD/assets ./target/release/luncosim \
+      --scene /full/path/to/cubesat/sim/scenes/cubesat_leo.usda
+
+Headless, with the HTTP API on port 4101 (for tests and telemetry):
+
+    LUNCO_ASSET_ROOT=$PWD/assets ./target/release/luncosim --no-ui --api 4101 \
+      --scene /full/path/to/cubesat/sim/scenes/cubesat_leo.usda
+
+Check that the files parse, without a window:
+
+    luncosim --validate sim/components/cubesat_3u.usda sim/scenes/cubesat_leo.usda sim/models/*.mo
+
 ## Tests
 
 `luncosim test-twin --twin .` runs the Twin's `[verification]` cases, each in
@@ -269,15 +303,19 @@ together in the twin, and names the value it saw:
   and energy; passes at each station; the data budget; charge cycles and
   capacity.
 - `CubeSat::LimitsShowUp` uses the panel's actions as a user would: panels to
-  the Sun for three orbits (more power, the antenna turned away), then a photo
+  the Sun for three orbits (more power, the antenna turned away, no photos while the
+  camera points away from the ground), then a photo
   every 5 s for a day (the store fills and photos are lost, the battery holds).
-- `CubeSat::TimeRates` checks the start epoch and speed, that the camera faces
+- `CubeSat::TimeRates` checks the start epoch, speed and place, that the camera faces
   the Earth from the first step, that the orbit clock advances at the rate asked
   for from 1x to 100 000x while every model runs, and that a faster rate is
   refused.
-- `CubeSat::GroundLinks` flies half a day: the stations on the globe stand where
-  the link models put them, each line comes and goes with its passes, and only
-  the station receiving data is marked.
+- `CubeSat::GroundLinks` works the geometry out on its own, on the WGS84
+  ellipsoid: the CubeSat is drawn where the orbit model has it, and over half a
+  day each link is up only above 5 deg and the radio sends only over a link.
+- `CubeSat::WheelsKeepMomentum` flies the attitude model alone: bearing friction
+  may not change the total momentum, so it falls only as fast as the
+  magnetorquers take it out.
 - `CubeSat::FirstOrbitLesson` starts the lesson below, presses its buttons, one
   of them out of turn, and checks that every step waits for its own cause.
 
@@ -316,6 +354,7 @@ run them.
 - `BRIEF.md`, `requirements/`: the mission brief and its SysML requirements
 - `tools/`: Rhai shared by the tests
 - `ui/`: the panels on the screen
+- `media/`: the pictures in this file
 - `sim/tutorials/`: the lesson and its menu entry
 - `sim/scenes/tests/`, `sim/scripts/tests/`: the verification scenes and their observers
 - `skills/`: agent skills for this twin

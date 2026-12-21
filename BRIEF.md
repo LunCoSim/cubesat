@@ -42,7 +42,7 @@ read the limits from there, so a limit is changed in one place.
 
 | ID | Requirement | Test |
 |---|---|---|
-| CS-001 | Descending node stays between 10:15 and 10:45 local time | one day |
+| CS-001 | Descending node stays between 10:15 and 10:45 mean local solar time | one day |
 | CS-002 | The orbit lasts at least 3 years without propulsion | one day, from the drag |
 | CS-003 | Camera within 1 deg of straight down | one day |
 | CS-004 | Wheel momentum at most 80 % of capacity | one day |
@@ -55,7 +55,8 @@ read the limits from there, so a limit is changed in one place.
 | CS-011 | The 8 GB store never overfills, at 5 s | overload |
 | CS-012 | Every model runs at each time rate from 1x to 100 000x | time rates |
 | CS-013 | The lesson moves on only when the learner acts or the event happens | lesson |
-| CS-014 | A line shows only to stations that see the CubeSat; the receiving one is marked | ground links |
+| CS-014 | The CubeSat is drawn where the orbit model has it; a link is up only while a station sees it | ground links |
+| CS-015 | Only the magnetorquers and outside torques change the momentum the wheels hold | wheels |
 
 Run them with `luncosim test-twin --twin .`, or open **Editor > SysML
 Requirements** in LunCoSim and press **Run mapped**.

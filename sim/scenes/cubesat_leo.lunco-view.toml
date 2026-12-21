@@ -16,6 +16,10 @@ y = 40.0
 x = 2190.0
 y = 40.0
 
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Antenna"]
+x = 900.0
+y = 40.0
+
 [views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Attitude"]
 x = 470.0
 y = 540.0
@@ -27,6 +31,10 @@ y = 640.0
 [views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Comms"]
 x = 1330.0
 y = 40.0
+
+[views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Downlink"]
+x = 900.0
+y = 300.0
 
 [views."CubeSat subsystems".positions."/CubeSatLeo/CubeSat/Inuvik"]
 x = 900.0

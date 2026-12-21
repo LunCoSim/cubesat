@@ -1,10 +1,7 @@
 <template>
   <property name="sv">-</property>
-  <property name="sv_rate">-</property>
   <property name="tr">-</property>
-  <property name="tr_rate">-</property>
   <property name="in">-</property>
-  <property name="in_rate">-</property>
   <property name="contact">-</property>
   <property name="passes">-</property>
   <property name="rate">-</property>
@@ -26,10 +23,10 @@
       <button id="link-tab-link" on_press="runtime_ui_authored_action" tag:action="panel.link"><text>Stations</text></button>
     </node>
     <text id="link-title">Stations, thermal and attitude</text>
-    <text tag:class="section">Ground stations  elevation deg, Mbit/s</text>
-    <node tag:class="row"><text tag:class="label">Svalbard 78 N</text><text tag:class="value">{sv}   {sv_rate}</text></node>
-    <node tag:class="row"><text tag:class="label">Troll 72 S</text><text tag:class="value">{tr}   {tr_rate}</text></node>
-    <node tag:class="row"><text tag:class="label">Inuvik 68 N</text><text tag:class="value">{in}   {in_rate}</text></node>
+    <text tag:class="section">Ground stations  elevation</text>
+    <node tag:class="row"><text tag:class="label">Svalbard 78 N</text><text tag:class="value">{sv} deg</text></node>
+    <node tag:class="row"><text tag:class="label">Troll 72 S</text><text tag:class="value">{tr} deg</text></node>
+    <node tag:class="row"><text tag:class="label">Inuvik 68 N</text><text tag:class="value">{in} deg</text></node>
     <node tag:class="row"><text tag:class="label">Pass</text><text tag:class="value">{contact}</text></node>
     <node tag:class="row"><text tag:class="label">Passes so far</text><text tag:class="value">{passes}</text></node>
     <node tag:class="row"><text tag:class="label">Sending at</text><text tag:class="value">{rate} Mbit/s</text></node>
