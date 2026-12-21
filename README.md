@@ -261,7 +261,8 @@ together in the twin, and names the value it saw:
   the Sun for three orbits (more power, the antenna turned away), then a photo
   every 5 s for a day (the store fills and photos are lost, the battery holds).
 
-- `CubeSat::TimeRates` checks the start epoch and speed, that the orbit clock
+- `CubeSat::TimeRates` checks the start epoch and speed, that the camera faces
+  the Earth from the first step, that the orbit clock
   advances at the rate asked for from 1x to 100 000x while every model runs, and
   that a faster rate is refused.
 - `CubeSat::FirstOrbitLesson` starts the lesson below, presses its buttons, one

@@ -1,5 +1,5 @@
 // Verification `CubeSat::TimeRates`. The twin starts at its stated epoch and
-// speed; at every speed the orbit clock advances at the rate asked for and the
+// speed with the camera already on Earth; at every speed the orbit clock advances at the rate asked for and the
 // Modelica orbit keeps its period; a rate past the limit is refused and
 // changes nothing.
 const START_EPOCH_JD = 2461396.0;
@@ -8,13 +8,14 @@ const PERIOD_S = 5739.0;
 fn simulation_dependencies(me, ctx) {
     let orbit = find_path("/CubeSatLeo/CubeSat/OrbitInfo");
     let attitude = find_path("/CubeSatLeo/CubeSat/Attitude");
-    #{ modelica_entities: [orbit, attitude], entity_reads: [orbit, attitude], entity_writes: [],
+    #{ modelica_entities: [orbit, attitude], entity_reads: [orbit, attitude, find_path("/CubeSatLeo/CubeSat/Surroundings/ToEarth")], entity_writes: [],
        query_reads: ["ReadPorts"], required_inputs: [] }
 }
 
 fn on_start(me, ctx) {
     this.checks = [];
     this.wait = 0.0;
+    this.worst = ();       // largest angle between camera and straight down, first second
     this.at = -1;          // which rate is being measured; -1 while settling
     this.from = ();
     this.done = false;
@@ -27,17 +28,30 @@ fn sample() {
        step: c.celestial_delta_s, period: o.period_min, sma: o.semi_major_axis_km }
 }
 
+// Angle between the camera (-Y of the body) and Earth's direction, both in the
+// CubeSat's parent frame, straight from the attitude and not from the goal.
+fn off_nadir() {
+    if clock_snapshot().world_sim_s <= 0.0 { return (); }  // the sight line reports after the first step
+    let q = cubesat_checks::outputs("Attitude", ["q_x", "q_y", "q_z", "q_w"]);
+    let e = cubesat_checks::outputs("Surroundings/ToEarth", ["direction_x", "direction_y", "direction_z"]);
+    let up = qrot([q.q_x, q.q_y, q.q_z, q.q_w], [0.0, 1.0, 0.0]);
+    let cosine = -(up[0] * e.direction_x + up[1] * e.direction_y + up[2] * e.direction_z);
+    acos(if cosine > 1.0 { 1.0 } else { cosine }) * 57.29578
+}
+
 fn on_tick(me, ctx) {
     if this.done { return; }
     this.wait += dt();
     let rates = [16.0, 1.0, 1000.0, 10000.0, 100000.0];
     if this.at < 0 {
+        this.worst = cubesat_checks::higher(this.worst, off_nadir());
         if this.wait < 1.0 { return; }
         let now = sample();
         this.checks.push(t_true(now.rate == 16.0, "the twin opens at 16x: " + now.rate));
         let started = (now.jd - START_EPOCH_JD) * 86400.0;
         this.checks.push(t_true(started >= 0.0 && started < 60.0,
             "and at 21 Dec 2026 12:00 TDB: " + started + " s later"));
+        this.checks.push(t_true(this.worst != () && this.worst < 1.0, "the camera looks at Earth from the start, within 1 deg: " + this.worst));
         this.at = 0; this.from = now; this.wait = 0.0;
         return;
     }

@@ -40,6 +40,12 @@ model CubeSatAttitude
   parameter Real dumpTorqueMax(unit="N.m") = 5e-6 "0.2 A m2 in a 25 uT field";
   parameter Real dumpPower_W(unit="W") = 0.25 "All three coils at full current";
 
+  // Start: camera to Earth at the scene's epoch, 21 Dec 2026 12:00 TDB, already
+  // turning with the orbit. Another epoch or orbit needs another attitude;
+  // CubeSat::TimeRates checks it.
+  parameter Real q0[4] = {0.80947, 0.01789, -0.56853, 0.14563} "Start attitude quaternion";
+  parameter Real orbitRate(unit="rad/s") = 1.0947e-3 "Turn rate about X, the orbit normal";
+
   parameter Real mu(unit="m3/s2") = 3.986004418e14;
   // The goal arrives once a frame; at 1000x that is every 17 s of orbit time
   // and the wheels finish each small turn within it, so the rate is shown as
@@ -61,10 +67,10 @@ model CubeSatAttitude
   input Real earth_direction_z = 0;
   input Real earth_distance(unit="m") = 6928137;
 
-  output Real q_x(start = 0, fixed = true) "Attitude quaternion, body to parent";
-  output Real q_y(start = 0, fixed = true);
-  output Real q_z(start = 0, fixed = true);
-  output Real q_w(start = 1, fixed = true);
+  output Real q_x(start = q0[1], fixed = true) "Attitude quaternion, body to parent";
+  output Real q_y(start = q0[2], fixed = true);
+  output Real q_z(start = q0[3], fixed = true);
+  output Real q_w(start = q0[4], fixed = true);
   output Real rate_deg_s(unit="deg/s") "How fast the body turns, averaged over a minute of orbit time";
   output Real pointingError_deg(unit="deg") "Angle between the attitude and the goal";
   output Real wheelSpeedX_rpm(unit="rpm");
@@ -74,13 +80,13 @@ model CubeSatAttitude
   output Real gravityTorque_uNm(unit="uN.m") "Gravity-gradient torque";
   output Real power_W(unit="W") "Wheels and magnetorquers";
 
-  Real wx(start = 0, fixed = true) "Body rate, rad/s";
+  Real wx(start = orbitRate, fixed = true) "Body rate, rad/s";
   Real wy(start = 0, fixed = true);
   Real wz(start = 0, fixed = true);
   Real hx(start = 0, fixed = true) "Wheel momentum along each body axis";
   Real hy(start = 0, fixed = true);
   Real hz(start = 0, fixed = true);
-  Real rateMean(start = 0, fixed = true) "Turn rate averaged over rateWindow, rad/s";
+  Real rateMean(start = orbitRate, fixed = true) "Turn rate averaged over rateWindow, rad/s";
 
 protected
   Real gs "Sign that takes the short way to the goal";

@@ -6,6 +6,7 @@ const SPEED = 16.0;
 const SAT = "/CubeSatLeo/CubeSat";
 // The follow camera: 2.3 m off, a little above and to the side, horizon level.
 const FRAMING = #{ mode: "stabilized", distance_m: 2.3, height_m: 0.0, yaw_rad: 0.6, pitch_rad: -0.3 };
+const STEPS_PER_S = 60.0;     // simulation steps in a second at 1x
 const EPOCH_JD = 2461396.0;   // start of the mission, 21 Dec 2026 12:00 TDB
 
 // Quaternion [x, y, z, w] of the frame whose axes are the unit vectors x, y, z.
@@ -83,8 +84,8 @@ fn show_clock() {
 // ten steps across either draw it well.
 fn show_step() {
     if is_unattended() { return; }
-    let step = clock_snapshot().celestial_delta_s;
-    if step == () || step <= 0.0 { return; }
+    if this.rate == () || this.rate <= 0.0 { return; }
+    let step = this.rate / STEPS_PER_S;
     let size = if step < 10.0 { (step * 100.0).round() / 100.0 } else { step.round() };
     let detail = if step <= 0.8 { "eclipse edges smooth" }
         else if step <= 8.0 { "eclipse edges coarse" }
@@ -147,6 +148,10 @@ fn show_passes() {
     this.pass_shown = state;
     check("Pass text", cmd("SetRuntimeUiValues", #{ namespace: "link", values: #{
         contact: #{ Text: state }, passes: #{ Number: this.passes } } }));
+}
+
+fn aim_at(goal) {
+    write_ports(find(SAT + "/Attitude"), [["goal_x", goal[0]], ["goal_y", goal[1]], ["goal_z", goal[2]], ["goal_w", goal[3]]]);
 }
 
 fn set_speed(speed) { check("Sky clock rate", cmd("SetCelestialClock", #{ scale: speed })); }
@@ -263,6 +268,15 @@ fn on_tick(me, ctx) {
         this.shown = shown;
     }
 
+    // The attitude model turns the body.
+    let q = #{};
+    for port in read_ports(find(SAT + "/Attitude"), ["q_x", "q_y", "q_z", "q_w"]).ports { q[port.name] = port.value; }
+    if q.q_x == () || q.q_y == () || q.q_z == () || q.q_w == () { return; }
+    let attitude = [q.q_x, q.q_y, q.q_z, q.q_w];
+    set_local_rotation(find(SAT + "/Body"), attitude);
+    // It starts pointed at Earth: hold that until the flight direction is known.
+    if this.side == () { aim_at(attitude); }
+
     let earth = direction(find(SAT + "/Surroundings/ToEarth"), ["direction_x", "direction_y", "direction_z"]);
     if earth == () { return; }
     let up = vscale(earth, -1.0);
@@ -280,13 +294,9 @@ fn on_tick(me, ctx) {
 
     // Guidance. Sun: panels (+Y) to the Sun. Earth: the camera (-Y) straight
     // down, which turns the CubeSat once per orbit. In both, X stays on the
-    // orbit normal. The attitude model turns the body there with its wheels.
+    // orbit normal. The attitude model turns there with its wheels.
     let goal = pointing(if this.target == "sun" { sun_direction() } else { up }, this.side);
-    write_ports(find(SAT + "/Attitude"), [["goal_x", goal[0]], ["goal_y", goal[1]], ["goal_z", goal[2]], ["goal_w", goal[3]]]);
-    let q = #{};
-    for port in read_ports(find(SAT + "/Attitude"), ["q_x", "q_y", "q_z", "q_w"]).ports { q[port.name] = port.value; }
-    if q.q_x == () || q.q_y == () || q.q_z == () || q.q_w == () { return; }
-    set_local_rotation(find(SAT + "/Body"), [q.q_x, q.q_y, q.q_z, q.q_w]);
+    aim_at(goal);
 }
 
 fn on_event(me, evt, ctx) {
