@@ -55,7 +55,7 @@ model CubeSatAttitude
   // The pointing loop settles in seconds. Above this rate one step of the
   // simulation spans minutes, which the solver cannot follow, and the loop has
   // settled within the step anyway.
-  parameter Real paceMax = 3000 "Fastest rate the pointing loop itself is run at";
+  parameter Real paceMax = 6000 "Fastest rate the pointing loop itself is run at";
 
   input Real clock_rate = 1 "Orbit seconds per second of simulation";
   input Real goal_x = 0 "Goal attitude quaternion";
@@ -80,6 +80,7 @@ model CubeSatAttitude
   output Real totalMomentum_uNms(unit="uN.m.s") "Body and wheels together: only an outside torque changes it";
   output Real gravityTorque_uNm(unit="uN.m") "Gravity-gradient torque";
   output Real power_W(unit="W") "Wheels and magnetorquers";
+  output Real loop_gain(unit="1/s") "The pointing loop's gain; guidance aims ahead by its lag";
 
   Real wx(start = orbitRate, fixed = true) "Body rate, rad/s";
   Real wy(start = 0, fixed = true);
@@ -108,6 +109,7 @@ protected
   Real norm2;
   Real pace "Rate this model runs at";
 equation
+  loop_gain = angleGain;
   pace = min(clock_rate, paceMax);
 
   // Error quaternion e = conj(goal) * q, taken the short way round

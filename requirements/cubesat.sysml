@@ -116,11 +116,11 @@ package CubeSat {
     }
 
     requirement def ModelsAtEveryRate {
-        doc /* Every model of the twin shall keep running, and the orbit shall keep its period, at each time rate from 1x to 100 000x. Rationale: the audience changes the rate freely. Verification: test, judged by its own checks. */
+        doc /* Every model of the twin shall keep running, and the orbit shall keep its period, at each time rate from 1x to 100 000x. In Earth pointing the camera shall stay on Earth at each of them, and turn by less than 0.1 deg when the panel's speed buttons change the rate. Rationale: the audience changes the rate freely. Verification: test, judged by its own checks. */
         require NoFailedChecks;
     }
     requirement def BudgetsAtEveryRate {
-        doc /* The energy, heat, photos and data of an orbit shall not depend on the time rate it is flown at, up to 10 000x. Rationale: the mission is studied at high rates and must be the same mission. Verification: test, whole orbits at each rate compared with the slowest one. */
+        doc /* The energy, heat, photos and data of an orbit shall not depend on the time rate it is flown at, up to 34 000x, within what one step can resolve. Rationale: the mission is studied at high rates and must be the same mission. Verification: test, whole orbits at each rate compared with the slowest one. */
         require NoFailedChecks;
     }
     requirement def LessonFollowsLearner {

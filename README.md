@@ -122,8 +122,10 @@ torque, with the gyroscopic term cancelled; the torque is scaled down to the
 wheels' limit, and a full wheel cannot push further. Magnetorquers pull the
 stored momentum out (5 uN m at most). Gravity gradient acts on the body. Wheel
 power: 0.18 W idle each, plus torque times wheel speed over a 60 % efficient
-motor. In nadir pointing the error is 0.2 deg: the goal turns once an orbit and
-the loop lags it by rate / gain; in Sun pointing it is zero.
+motor. In nadir pointing the goal turns once an orbit and the loop would lag it
+by rate / gain, 0.2 deg; the guidance aims ahead by that much, so the camera
+stays within 0.1 deg up to 1000x. In Sun pointing the goal stands still.
+The panel's pointing error is the angle to that goal, so it still shows the lag.
 
 Left out: sensor noise and the estimator (attitude is known exactly), the
 magnetic field's direction (the coils can torque along any axis here),
@@ -229,13 +231,13 @@ one step then covers and whether that still shows an eclipse:
 | to 100 000x | 28 min | days and seasons, not single orbits |
 
 Energy, heat, photos and data of an orbit are the same at every rate up to
-10 000x: within 2 % up to 1000x, 3 % at 3000x and 7 % at 10 000x, where one step
-covers nearly three minutes and the shadow's edges get coarse. Above about
-28 000x the camera takes no photos: a step then turns the orbit by more than the
-30 deg the camera may look away from straight down, and the pointing goal is one
-step old. Use those rates for the orbit and the seasons, not for budgets.
+34 000x: within 2 % up to 1000x, 3 % at 3000x, 7 % at 10 000x, where one step
+covers nearly three minutes and the shadow's edges get coarse, and 21 % at
+34 000x, where ten steps make an orbit. The camera stays on Earth up to
+100 000x, but there an orbit has fewer than four steps: use it for the orbit and
+the seasons, not for budgets.
 
-Above 3000x the attitude model runs at 3000x (`paceMax`): pointing settles
+Above 6000x the attitude model runs at 6000x (`paceMax`): pointing settles
 within one step anyway, and the solver cannot follow it any faster. Position is
 exact at every rate; charge, heat and data are averages over a step.
 
@@ -315,10 +317,11 @@ together in the twin, and names the value it saw:
   every 5 s for a day (the store fills and photos are lost, the battery holds).
 - `CubeSat::TimeRates` checks the start epoch, speed and place, that the camera faces
   the Earth from the first step, that the orbit clock advances at the rate asked
-  for from 1x to 100 000x while every model runs, and that a faster rate is
-  refused.
-- `CubeSat::RatesAgree` flies whole orbits at 60x, 300x, 1000x, 3000x and
-  10 000x and compares each with the 60x one: solar energy, loads, energy in and
+  for from 1x to 100 000x while every model runs and the camera stays on Earth,
+  and that a faster rate is refused. Then it presses the panel's speed buttons:
+  the CubeSat may not turn by 0.1 deg when the speed changes.
+- `CubeSat::RatesAgree` flies whole orbits at 60x, 300x, 1000x, 3000x,
+  10 000x and 34 000x and compares each with the 60x one: solar energy, loads, energy in and
   out of the battery, shadow, temperatures, photos and data. At every rate the
   energy from the array must equal what is used and stored.
 - `CubeSat::GroundLinks` works the geometry out on its own, on the WGS84

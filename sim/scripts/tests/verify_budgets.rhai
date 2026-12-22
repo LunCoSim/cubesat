@@ -10,9 +10,8 @@
 // How far a speed may differ follows from its step. The orbit crosses the edge
 // of the shadow twice, and each crossing is known to one step: two steps in an
 // orbit, plus 1 % for photos and orbits that do not fit a whole number. That is
-// 1.2 % at 300x and 6.8 % at 10 000x, the fastest speed compared. Above
-// 28 000x a step turns the orbit by more than the 30 deg the camera may look
-// away from straight down, so no photo is taken there.
+// 1.2 % at 300x, 6.8 % at 10 000x and 21 % at 34 000x, the fastest speed
+// compared, where ten steps cover an orbit.
 const SAT = "/CubeSatLeo/CubeSat";
 const PERIOD_S = 5739.0;
 const SETTLE_ORBITS = 5.0;
@@ -32,7 +31,7 @@ fn simulation_dependencies(me, ctx) {
 // that where the steps fall on the edge of the shadow averages out.
 fn legs() {
     [#{ rate: 60.0, orbits: 1.0 }, #{ rate: 300.0, orbits: 1.0 }, #{ rate: 1000.0, orbits: 3.0 },
-     #{ rate: 3000.0, orbits: 5.0 }, #{ rate: 10000.0, orbits: 10.0 }]
+     #{ rate: 3000.0, orbits: 5.0 }, #{ rate: 10000.0, orbits: 10.0 }, #{ rate: 34000.0, orbits: 30.0 }]
 }
 
 fn on_start(me, ctx) {

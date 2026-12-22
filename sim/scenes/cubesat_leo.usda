@@ -71,6 +71,7 @@ def Xform "CubeSatLeo" (
         # drift from Earth's flattening (J2), which turns the plane with the Sun.
         int lunco:orbit:body = 399
         double outputs:celestial_time_s = 0.0
+        double outputs:celestial_rate = 1.0
         double inputs:orbit_time_s.connect = </CubeSatLeo/CubeSat/Orbit.outputs:orbit_time_s>
         double inputs:orbit_position_x.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_x>
         double inputs:orbit_position_y.connect = </CubeSatLeo/CubeSat/Orbit.outputs:position_y>
@@ -161,7 +162,7 @@ def Xform "CubeSatLeo" (
         {
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @../models/CubeSatAttitude.mo@
-            double inputs:clock_rate = 1
+            double inputs:clock_rate.connect = </CubeSatLeo/CubeSat.outputs:celestial_rate>
             double inputs:goal_x = 0
             double inputs:goal_y = 0
             double inputs:goal_z = 0
@@ -185,7 +186,7 @@ def Xform "CubeSatLeo" (
         {
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @../models/CubeSatPower.mo@
-            double inputs:clock_rate = 1
+            double inputs:clock_rate.connect = </CubeSatLeo/CubeSat.outputs:celestial_rate>
             double inputs:adcs_power_W.connect = </CubeSatLeo/CubeSat/Attitude.outputs:power_W>
             double inputs:payload_power_W.connect = </CubeSatLeo/CubeSat/Payload.outputs:payload_power_W>
             double inputs:radio_power_W.connect = </CubeSatLeo/CubeSat/Comms.outputs:radio_power_W>
@@ -223,7 +224,7 @@ def Xform "CubeSatLeo" (
         {
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @../models/CubeSatPayload.mo@
-            double inputs:clock_rate = 1
+            double inputs:clock_rate.connect = </CubeSatLeo/CubeSat.outputs:celestial_rate>
             double inputs:sample_interval_s = 30
             double inputs:duty.connect = </CubeSatLeo/CubeSat/Power.outputs:payload_duty>
             double inputs:sun_direction_x.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_x>
@@ -246,7 +247,7 @@ def Xform "CubeSatLeo" (
         {
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @../models/CubeSatThermal.mo@
-            double inputs:clock_rate = 1
+            double inputs:clock_rate.connect = </CubeSatLeo/CubeSat.outputs:celestial_rate>
             double inputs:sun_direction_x.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_x>
             double inputs:sun_direction_y.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_y>
             double inputs:sun_direction_z.connect = </CubeSatLeo/CubeSat/Body/SunSensing.outputs:sun_direction_z>
@@ -287,7 +288,7 @@ def Xform "CubeSatLeo" (
         {
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @../models/CubeSatComms.mo@
-            double inputs:clock_rate = 1
+            double inputs:clock_rate.connect = </CubeSatLeo/CubeSat.outputs:celestial_rate>
             double inputs:data_in_Mbit_s.connect = </CubeSatLeo/CubeSat/Payload.outputs:data_out_Mbit_s>
             double inputs:transmit_allowed.connect = </CubeSatLeo/CubeSat/Power.outputs:transmit_allowed>
             double inputs:rate_Mbit_s.connect = </CubeSatLeo/CubeSat/Downlink.outputs:dataRate_Mbit_s>

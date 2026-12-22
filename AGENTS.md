@@ -14,7 +14,7 @@ Its `AGENTS.md` and `skills/START-HERE.md` cover USD, Modelica, Rhai and the API
 |---|---|
 | Numbers and wiring of the mission (orbit, epoch, connections) | `sim/scenes/cubesat_leo.usda` |
 | Physics of a subsystem | its model in `sim/models/` |
-| Where to point, and telling the models the time rate | `sim/scripts/guidance.rhai`, once per simulation step |
+| Where to point | `sim/scripts/guidance.rhai`, once per simulation step |
 | Camera, buttons and panel texts | `sim/scripts/cubesat.rhai`, `ui/` |
 | Requirements and their limits | `requirements/cubesat.sysml`; tests read the limits from there |
 | Tests | `sim/scripts/tests/`, one scene each in `sim/scenes/tests/`, listed in `twin.toml` |
@@ -41,7 +41,8 @@ The simulation makes 60 steps a second; the time rate sets how much orbit time a
 step covers: 17 s at 1000x. So:
 
 - A model that integrates orbit time multiplies its derivatives by `clock_rate`,
-  and its program name is in `ON_CLOCK` in `guidance.rhai`.
+  and the scene connects that input to `outputs:celestial_rate` of the CubeSat:
+  the rate of the very step the model is taking.
 - Work that must happen in every step goes in a program like `guidance.rhai`.
   Code that runs once per drawn frame gives other results on a slow computer.
 - A test that adds something up over time takes the time from the change in
@@ -49,7 +50,7 @@ step covers: 17 s at 1000x. So:
   up `celestial_delta_s`: the hook can run twice for one moment, or find the
   clock several steps on.
 - A result must not depend on the rate. `CubeSat::RatesAgree` checks this up to
-  10 000x; extend it when you add a model with a budget.
+  34 000x; extend it when you add a model with a budget.
 
 ## Check your work
 

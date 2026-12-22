@@ -53,11 +53,11 @@ read the limits from there, so a limit is changed in one place.
 | CS-009 | The stations can receive more than the payload makes, at 30 s | one day |
 | CS-010 | At most 0.5 MB lost in a day, at 30 s | one day |
 | CS-011 | The 8 GB store never overfills, at 5 s | overload |
-| CS-012 | Every model runs at each time rate from 1x to 100 000x | time rates |
+| CS-012 | Every model runs and the camera stays on Earth at each time rate from 1x to 100 000x; the CubeSat turns by less than 0.1 deg when the speed changes | time rates |
 | CS-013 | The lesson moves on only when the learner acts or the event happens | lesson |
 | CS-014 | The CubeSat is drawn where the orbit model has it; a link is up only while a station sees it | ground links |
 | CS-015 | Only the magnetorquers and outside torques change the momentum the wheels hold | wheels |
-| CS-016 | The energy, heat, photos and data of an orbit are the same at every time rate up to 10 000x | rates agree |
+| CS-016 | The energy, heat, photos and data of an orbit are the same at every time rate up to 34 000x, within the length of a step | rates agree |
 
 Run them with `luncosim test-twin --twin .`, or open **Editor > SysML
 Requirements** in LunCoSim and press **Run mapped**.
