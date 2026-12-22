@@ -138,6 +138,11 @@ package CubeSat {
         require NoFailedChecks;
     }
 
+    requirement def OrbitMatchesGmat {
+        doc /* The orbit flown shall agree with the same orbit from NASA's GMAT for seven days: within 1 m without J2, and within 10 km plus 4 km a day with it. Passes and Earth's shadow shall start and end within 30 s and 15 s of GMAT's. Rationale: an orbit tool made by others finds mistakes that our own formulas share. Verification: test against saved GMAT results. */
+        require NoFailedChecks;
+    }
+
     requirement <'CS-001'> localTime : LocalTime { subject design : Mission; }
     requirement <'CS-002'> lifetime : Lifetime { subject design : Mission; }
     requirement <'CS-003'> nadirPointing : NadirPointing { subject design : Mission; }
@@ -154,6 +159,7 @@ package CubeSat {
     requirement <'CS-014'> linksShown : LinksShown { subject design : Mission; }
     requirement <'CS-015'> momentumKept : MomentumKept { subject design : Mission; }
     requirement <'CS-016'> budgetsAtEveryRate : BudgetsAtEveryRate { subject design : Mission; }
+    requirement <'CS-017'> orbitMatchesGmat : OrbitMatchesGmat { subject design : Mission; }
 
     satisfy localTime by mission;
     satisfy lifetime by mission;
@@ -171,6 +177,7 @@ package CubeSat {
     satisfy linksShown by mission;
     satisfy momentumKept by mission;
     satisfy budgetsAtEveryRate by mission;
+    satisfy orbitMatchesGmat by mission;
 
     verification def MissionMatchesDesign {
         subject design : Mission;
@@ -214,6 +221,14 @@ package CubeSat {
         subject design : Mission;
         objective { verify momentumKept; }
     }
+    verification def OrbitMatchesGmat {
+        subject design : Mission;
+        objective { verify orbitMatchesGmat; }
+    }
+    verification def TwoBodyMatchesGmat {
+        subject design : Mission;
+        objective { verify orbitMatchesGmat; }
+    }
 
     // The limits are this study's own design choices, explained in BRIEF.md.
     part study : EvidenceSource {
@@ -235,4 +250,5 @@ package CubeSat {
     part evidenceLessonFollowsLearner : RequirementEvidence { ref targetRequirement = lessonFollowsLearner; ref sources = (study); }
     part evidenceBudgetsAtEveryRate : RequirementEvidence { ref targetRequirement = budgetsAtEveryRate; ref sources = (study); }
     part evidenceLinksShown : RequirementEvidence { ref targetRequirement = linksShown; ref sources = (study); }
+    part evidenceOrbitMatchesGmat : RequirementEvidence { ref targetRequirement = orbitMatchesGmat; ref sources = (study); }
 }

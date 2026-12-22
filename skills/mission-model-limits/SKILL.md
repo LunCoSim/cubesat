@@ -52,7 +52,7 @@ with what the model leaves out and how much that could change it.
 
 | Area | In the model | Left out |
 |---|---|---|
-| Orbit | Two-body plus J2 secular drift (`LunCo.Orbits.SecularOrbit`); drag decay and lifetime from an exponential atmosphere at mean solar activity (`CubeSatOrbitInfo.mo`) | Drag acting on the orbit itself, solar-cycle density, Sun and Moon, short-period J2 terms |
+| Orbit | Two-body plus J2 secular drift (`LunCo.Orbits.SecularOrbit`); drag decay and lifetime from an exponential atmosphere at mean solar activity (`CubeSatOrbitInfo.mo`) | Drag acting on the orbit itself, solar-cycle density, Sun and Moon, short-period J2 terms. Against GMAT with all forces: 7 km off after a day, 124 km after a week, almost all along the track (`tools/gmat/README.md`) |
 | Environment | Sun from an almanac, penumbra (disc overlap), albedo and Earth infrared on the array and the structure | Seasonal albedo and infrared, the Sun's distance over the year |
 | Power | Cells with temperature, albedo, peak power tracker and converters, 2S Li-ion with voltage, resistance, CC/CV charging and coulombic efficiency, every load, shedding (`CubeSatPower.mo`) | Converter efficiency with load, battery hysteresis |
 | Thermal | Three nodes: array, structure, battery; heater (`CubeSatThermal.mo`) | Separate boards, conduction paths inside, the camera |

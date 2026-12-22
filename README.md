@@ -332,6 +332,10 @@ together in the twin, and names the value it saw:
 - `CubeSat::WheelsKeepMomentum` flies the attitude model alone: bearing friction
   may not change the total momentum, so it falls only as fast as the
   magnetorquers take it out.
+- `CubeSat::OrbitMatchesGmat` flies seven days next to the same orbit from NASA's
+  GMAT, and on the first day also compares passes, Earth's shadow and Earth's
+  turning. `CubeSat::TwoBodyMatchesGmat` does it without J2, where the two may
+  differ by 1 m at most. `tools/gmat/README.md` has the results and the scripts.
 - `CubeSat::FirstOrbitLesson` starts the lesson below, presses its buttons, one
   of them out of turn, and checks that every step waits for its own cause.
 
