@@ -21,13 +21,30 @@ so the cases with J2 give them to GMAT as `BrouwerMeanShort`.
 
 ## Results
 
-Largest distance between the twin and GMAT, at samples every 30 minutes:
+Largest distance between the flown twin and GMAT, at samples every 30 minutes:
 
 | Case | Day 1 | Day 7 | Limit |
 |---|---|---|---|
 | Two-body | 1.5 mm | 1.0 mm | 1 m |
 | J2 | 6.9 km | 27.4 km | 10 km + 4 km a day |
 | Full forces | 6.8 km | 124 km | none, for information |
+
+The limits were set before the comparison. 1 m is far below anything the twin
+shows, and 10 km + 4 km a day covers what the J2 model leaves out.
+
+The same split into up, along the track and across it. These come from the
+twin's orbit formula worked out separately at samples every minute, so they
+catch slightly larger peaks:
+
+| Case | Time | Position, km (up / along / across) | Velocity, m/s (up / along / across) |
+|---|---|---|---|
+| Two-body | first orbit, day 1, day 7 | below 0.000004 each | below 0.00001 each |
+| J2 | first orbit | 6.1 / 1.0 / 0.6 | 4.5 / 8.4 / 0.7 |
+| J2 | day 1 | 6.1 / 4.5 / 0.6 | 8.4 / 8.4 / 0.7 |
+| J2 | day 7 | 6.1 / 27.1 / 0.9 | 33.1 / 8.3 / 1.0 |
+| Full forces | first orbit | 6.1 / 1.8 / 0.6 | 5.2 / 8.4 / 0.8 |
+| Full forces | day 1 | 6.7 / 5.6 / 0.7 | 9.1 / 8.5 / 1.2 |
+| Full forces | day 7 | 10.2 / 124.8 / 3.0 | 136.1 / 8.1 / 3.4 |
 
 - With J2 the twin leaves out the wobble within an orbit (about 6 km up and
   down) and the second-order drift (about 4 km a day along the track).

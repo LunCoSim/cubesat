@@ -335,7 +335,9 @@ together in the twin, and names the value it saw:
 - `CubeSat::OrbitMatchesGmat` flies seven days next to the same orbit from NASA's
   GMAT, and on the first day also compares passes, Earth's shadow and Earth's
   turning. `CubeSat::TwoBodyMatchesGmat` does it without J2, where the two may
-  differ by 1 m at most. `tools/gmat/README.md` has the results and the scripts.
+  differ by 1 m at most. Measured: 7 km apart after a day and 27 km after a week
+  with J2; 124 km after a week against GMAT with all forces.
+  `tools/gmat/README.md` has the results and the scripts.
 - `CubeSat::FirstOrbitLesson` starts the lesson below, presses its buttons, one
   of them out of turn, and checks that every step waits for its own cause.
 
