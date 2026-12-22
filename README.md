@@ -306,7 +306,8 @@ its own process, headless, most of them at 1000x. Each checks the models while t
 together in the twin, and names the value it saw:
 
 - `CubeSat::MissionMatchesDesign` flies one day with the camera to Earth and a
-  photo every 30 s: orbit elements, J2 drift, LTDN, eclipse and drag; pointing
+  photo every 30 s: orbit elements, J2 drift, LTDN, eclipse and drag; the ground
+  track moving 23.94 deg west every orbit as Earth turns; pointing
   error, turn rate and wheel momentum; battery charge, voltage and charge
   current; array, structure and battery temperatures; photo size, processing
   and energy; passes at each station; the data budget; charge cycles and
@@ -317,8 +318,9 @@ together in the twin, and names the value it saw:
   every 5 s for a day (the store fills and photos are lost, the battery holds).
 - `CubeSat::TimeRates` checks the start epoch, speed and place, that the camera faces
   the Earth from the first step, that the orbit clock advances at the rate asked
-  for from 1x to 100 000x while every model runs and the camera stays on Earth,
-  and that a faster rate is refused. Then it presses the panel's speed buttons:
+  for from 1x to 100 000x, that the CubeSat flies as far along its orbit as that
+  clock says while every model runs and the camera stays on Earth, and that a
+  faster rate is refused. Then it presses the panel's speed buttons:
   the CubeSat may not turn by 0.1 deg when the speed changes.
 - `CubeSat::RatesAgree` flies whole orbits at 60x, 300x, 1000x, 3000x,
   10 000x and 34 000x and compares each with the 60x one: solar energy, loads, energy in and

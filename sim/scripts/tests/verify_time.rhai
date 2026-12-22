@@ -1,10 +1,14 @@
 // Verification `CubeSat::TimeRates`. The twin starts at its stated epoch and
-// speed, over the right place on Earth, with the camera already on it; at every speed the orbit clock advances at the rate asked for and the
-// Modelica orbit keeps its period and the camera stays on Earth; a rate past the
-// limit is refused and changes nothing. Then the panel's speed buttons are
+// speed, over the right place on Earth, with the camera already on it; at every
+// speed the orbit clock advances at the rate asked for, the CubeSat flies as far
+// along its orbit as that clock says, the orbit keeps its size and the camera
+// stays on Earth; a rate past the limit is refused and changes nothing. Then the panel's speed buttons are
 // pressed one after another: the CubeSat may not turn when the speed changes.
 const START_EPOCH_JD = 2461396.0;
 const PERIOD_S = 5739.0;
+// From one equator crossing to the next, with the drift from Earth's flattening
+// (J2), from the elements in the scene and worked out apart from the twin.
+const NODAL_PERIOD_S = 5746.35;
 // Under the CubeSat at the epoch, from the elements in the scene by Kepler's
 // equation and sidereal time, worked out apart from the twin: 73.13 S 48.38 W,
 // over the Weddell Sea.
@@ -25,7 +29,8 @@ fn simulation_dependencies(me, ctx) {
     let orbit = find_path("/CubeSatLeo/CubeSat/OrbitInfo");
     let attitude = find_path("/CubeSatLeo/CubeSat/Attitude");
     let payload = find_path("/CubeSatLeo/CubeSat/Payload");
-    #{ modelica_entities: [orbit, attitude, payload], entity_reads: [orbit, attitude, payload, find_path("/CubeSatLeo/CubeSat"), find_path("/CubeSatLeo/CubeSat/Body/SunSensing/ToEarth"), find_path("/CubeSatLeo/CubeSat/Surroundings/ToEarth")], entity_writes: [],
+    let flown = find_path("/CubeSatLeo/CubeSat/Orbit");
+    #{ modelica_entities: [orbit, attitude, payload, flown], entity_reads: [orbit, attitude, payload, flown, find_path("/CubeSatLeo/CubeSat"), find_path("/CubeSatLeo/CubeSat/Body/SunSensing/ToEarth"), find_path("/CubeSatLeo/CubeSat/Surroundings/ToEarth")], entity_writes: [],
        query_reads: ["ReadPorts"], required_inputs: [] }
 }
 
@@ -48,8 +53,18 @@ fn on_start(me, ctx) {
 fn sample() {
     let c = clock_snapshot();
     let o = cubesat_checks::outputs("OrbitInfo", ["period_min", "semi_major_axis_km"]);
+    let p = cubesat_checks::outputs("Orbit", ["position_x", "position_y", "position_z"]);
     #{ jd: c.celestial_epoch_jd, sim: c.world_sim_s, rate: c.celestial_rate,
-       period: o.period_min, sma: o.semi_major_axis_km }
+       period: o.period_min, sma: o.semi_major_axis_km,
+       sky_s: read_ports(find("/CubeSatLeo/CubeSat"), ["celestial_time_s"]).ports[0].value,
+       place: vnorm([p.position_x, p.position_y, p.position_z]) }
+}
+
+// Degrees between two places on the orbit, 0 to 180: seen, and by the sky clock.
+fn seen_angle(a, b) { 2.0 * asin(min(1.0, vlen(vsub(b.place, a.place)) / 2.0)) * 57.29578 }
+fn due_angle(a, b) {
+    let turned = (b.sky_s - a.sky_s) / NODAL_PERIOD_S * 360.0 % 360.0;
+    min(turned, 360.0 - turned)
 }
 
 // Angle between the camera (-Y of the body) and Earth's direction, both in the
@@ -141,7 +156,12 @@ fn on_tick(me, ctx) {
         "one step covers a sixtieth of that: " + this.step + " s"));
     this.checks.push(t_true(cubesat_checks::outputs("Attitude", ["q_w"]).q_w.is_finite(), "the models run at this rate"));
     this.checks.push(t_true(cubesat_checks::within(now.period * 60.0, PERIOD_S - 5.0, PERIOD_S + 5.0),
-        "the orbit's period is still 95.65 min: " + now.period));
+        "the orbit's size still gives a period of 95.65 min: " + now.period));
+    // The orbit is not quite a circle, and its plane turns a degree a day.
+    let seen = seen_angle(this.from, now);
+    let due = due_angle(this.from, now);
+    this.checks.push(t_true(abs(seen - due) < 0.3 + (now.sky_s - this.from.sky_s) / 86400.0,
+        "and the CubeSat flies as far as the sky clock says: " + seen + " of " + due + " deg"));
     this.checks.push(t_true(this.off < CAMERA_LIMIT_DEG, "and the camera stays on Earth: " + this.off + " deg off"));
     this.off = 0.0;
     this.step = ();

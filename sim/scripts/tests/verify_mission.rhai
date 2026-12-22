@@ -33,6 +33,9 @@ fn side_in_space(hours) {
     qrot([0.0, sin(half), 0.0, cos(half)], qrot([q.q_x, q.q_y, q.q_z, q.q_w], [1.0, 0.0, 0.0]))
 }
 
+// `degrees` brought into -180 to 180.
+fn half_turn(degrees) { degrees - 360.0 * floor((degrees + 180.0) / 360.0) }
+
 fn on_start(me, ctx) {
     this.source = sysml_requirements::source();
     if this.source.ok != true { throw(this.source.error); }
@@ -41,6 +44,8 @@ fn on_start(me, ctx) {
     this.lo = #{};
     this.hi = #{};
     this.side = ();        // the CubeSat's X axis in space, an hour in
+    this.last = ();        // the step before: angle from the ascending node, and longitude
+    this.crossing = ();    // longitude of the last northbound crossing of the equator
     this.passes = #{ Svalbard: 0, Troll: 0, Inuvik: 0 };
     this.seen = #{ Svalbard: false, Troll: false, Inuvik: false };
 }
@@ -51,7 +56,7 @@ fn on_tick(me, ctx) {
     // The twin's own program starts the clock at 16x; speed it up after it.
     if this.wait > 1.0 && this.wait < 1.5 { cmd("SetCelestialClock", #{ scale: 1000.0 }); }
     let o = cubesat_checks::outputs("OrbitInfo", ["mission_time_h", "semi_major_axis_km", "inclination_deg", "raan_deg",
-        "period_min", "ltdn_h", "beta_deg", "eclipse_min", "orbit_number", "decay_m_day", "lifetime_years"]);
+        "period_min", "ltdn_h", "beta_deg", "eclipse_min", "orbit_number", "decay_m_day", "lifetime_years", "arg_latitude_deg", "longitude_deg"]);
     if o.mission_time_h == () { return; }
 
     // Extremes over the day, and the passes over each station.
@@ -76,6 +81,19 @@ fn on_tick(me, ctx) {
         if this.side == () { this.side = side; }
         this.hi.swing = cubesat_checks::higher(this.hi.swing, vlen(vsub(side, this.side)) * 57.29578);
     }
+    // Earth turns under the orbit: each northbound crossing of the equator is
+    // further west than the one before.
+    if this.last != () && this.last.angle > 270.0 && o.arg_latitude_deg < 90.0 {
+        let part = (360.0 - this.last.angle) / (360.0 - this.last.angle + o.arg_latitude_deg);
+        let at = this.last.longitude + part * half_turn(o.longitude_deg - this.last.longitude);
+        if this.crossing != () {
+            let west = half_turn(this.crossing - at);
+            this.lo.west = cubesat_checks::lower(this.lo.west, west);
+            this.hi.west = cubesat_checks::higher(this.hi.west, west);
+        }
+        this.crossing = at;
+    }
+    this.last = #{ angle: o.arg_latitude_deg, longitude: o.longitude_deg };
     let graph = links();
     for name in ["Svalbard", "Troll", "Inuvik"] {
         let up = linked(graph, find_path(SAT + "/Antenna"), find_path("/CubeSatLeo/GroundStations/" + name));
@@ -111,6 +129,8 @@ fn on_tick(me, ctx) {
         [cubesat_checks::within(o.semi_major_axis_km, 6926.0, 6930.0), "semi-major axis is 6928 km: " + o.semi_major_axis_km],
         [cubesat_checks::within(o.inclination_deg, 97.55, 97.65), "sun-synchronous inclination 97.6 deg: " + o.inclination_deg],
         [cubesat_checks::within(o.raan_deg, 68.3, 68.7), "J2 turns the orbit plane east 0.986 deg a day: " + o.raan_deg],
+        [cubesat_checks::within(lo.west, 23.84, 24.04) && cubesat_checks::within(hi.west, 23.84, 24.04),
+            "Earth turns 23.94 deg under every orbit, so the ground track moves west: " + lo.west + " to " + hi.west],
         [cubesat_checks::within(o.period_min, 95.5, 95.8), "period 95.65 min: " + o.period_min],
         [cubesat_checks::within(o.eclipse_min, 33.0, 36.0), "eclipse about 34.5 min an orbit: " + o.eclipse_min],
         [cubesat_checks::within(o.orbit_number, 15.0, 17.0), "a day is fifteen orbits: " + o.orbit_number],
