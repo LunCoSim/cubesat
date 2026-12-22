@@ -81,7 +81,9 @@ fn show_counts() {
         battery_low: #{ Number: lowest } } }));
 }
 
-// The station the antenna's shortest link goes to: the one the radio uses.
+// The station the antenna's shortest link goes to: the one the radio uses. Its
+// name is in the path of the link's far end: a placed station sits under Earth,
+// so it is not among the children of GroundStations.
 fn station_in_use() {
     let graph = links();
     let antenna = link_ids(graph, find(SAT + "/Antenna"));
@@ -91,20 +93,27 @@ fn station_in_use() {
         if nearest == () || edge.range_m < nearest.range_m { nearest = #{ node: peer, range_m: edge.range_m }; }
     }
     if nearest == () { return "in contact"; }
-    for station in children(find("/CubeSatLeo/GroundStations")) {
-        if nearest.node in link_ids(graph, station) { return name(station); }
-    }
-    "in contact"
+    usd_path(nearest.node).split("/")[3]
 }
 
-// Ground station passes: count them and time the current or the last one.
+// Ground station passes: count them, time the current or the last one, and say
+// how much data it brought down.
 fn show_passes() {
     if is_unattended() { return; }
-    let c = read_ports(find(SAT + "/Comms"), ["in_contact"]).ports[0].value;
+    let radio = #{};
+    for port in read_ports(find(SAT + "/Comms"), ["in_contact", "sent_MB"]).ports { radio[port.name] = port.value; }
     let jd = clock_snapshot().celestial_epoch_jd;
-    if c == () || jd == () { return; }
-    let now = c > 0.5;
-    if now && !this.contact { this.passes += 1; this.aos = jd; }
+    if radio.in_contact == () || radio.sent_MB == () || jd == () { return; }
+    let now = radio.in_contact > 0.5;
+    if now && !this.contact {
+        this.passes += 1;
+        this.aos = jd;
+        // The total before the link came up: at a high rate this first look
+        // already holds the data of a step or more.
+        this.pass_start_MB = this.sent_MB;
+    }
+    if now || this.contact { this.pass_MB = radio.sent_MB - this.pass_start_MB; }
+    this.sent_MB = radio.sent_MB;
     if !now && this.contact && this.aos != () {
         this.last_pass = `last ${((jd - this.aos) * 1440.0 * 10.0).round() / 10.0} min`;
     }
@@ -113,10 +122,12 @@ fn show_passes() {
         let s = ((jd - this.aos) * 86400.0).to_int();
         `${station_in_use()} ${s / 60}:${two(s % 60)}`
     } else if this.last_pass == "" { "none yet" } else { this.last_pass };
-    if state == this.pass_shown { return; }
-    this.pass_shown = state;
+    let data = if this.passes == 0 { "-" } else { `${(this.pass_MB * 10.0).round() / 10.0} MB` };
+    let shown = `${state}/${data}`;
+    if shown == this.pass_shown { return; }
+    this.pass_shown = shown;
     check("Pass text", cmd("SetRuntimeUiValues", #{ namespace: "link", values: #{
-        contact: #{ Text: state }, passes: #{ Number: this.passes } } }));
+        contact: #{ Text: state }, pass_data: #{ Text: data }, passes: #{ Number: this.passes } } }));
 }
 
 fn set_speed(speed) { check("Sky clock rate", cmd("SetCelestialClock", #{ scale: speed })); }
@@ -182,6 +193,9 @@ fn on_start(me, ctx) {
     this.passes = 0;
     this.aos = ();         // Julian date the current pass began
     this.last_pass = "";
+    this.sent_MB = 0.0;        // sent in all, when last looked at
+    this.pass_start_MB = 0.0;  // sent before the current pass
+    this.pass_MB = 0.0;        // sent in the current or the last pass
     this.pass_shown = "";
     subscribe("runtime.ui.action");
     set_speed(SPEED);

@@ -86,7 +86,7 @@ Eyes) put on screen first.
 
 **Stations** (left), with thermal and attitude: elevation and link rate at
 Svalbard, Troll and Inuvik, the pass under way (station and m:ss) or the length
-of the last one, passes so far, the rate in use and the radio's power; the
+of the last one, the data sent in it, passes so far, the rate in use and the radio's power; the
 solar array, structure and battery temperatures and the heater; pointing error,
 turn rate, wheel momentum and the wheels' and coils' power; charge cycles and
 capacity left.

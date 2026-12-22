@@ -346,6 +346,9 @@
         "contact": {
           "source": "contact"
         },
+        "pass_data": {
+          "source": "pass_data"
+        },
         "passes": {
           "source": "passes"
         },
