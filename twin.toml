@@ -69,3 +69,9 @@ name = "CubeSat::TwoBodyMatchesGmat"
 scene = "sim/scenes/tests/verify_gmat_two_body.usda"
 script = "sim/scripts/tests/verify_gmat.rhai"
 verdict_channel = "CUBESAT_GMAT"
+
+[[verification.cases]]
+name = "CubeSat::StoreEmpties"
+scene = "sim/scenes/tests/verify_store.usda"
+script = "sim/scripts/tests/verify_store.rhai"
+verdict_channel = "CUBESAT_STORE"

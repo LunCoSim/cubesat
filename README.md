@@ -182,6 +182,42 @@ rest stored at 3.5 : 1, 7.2 MB. Camera 6 W for 5 s plus 2.5 W while
 processing: 33 J a photo. At one photo every 30 s that is about 1270 photos and
 4.6 GB a day, an average downlink need of 420 kbit/s.
 
+## How many photos fit
+
+Flown for ten days at 1000x for each interval, from the scene's start state:
+
+| A photo every | Photos an orbit | Made, GB a day | Stations can take, GB a day | Left on board after day 10, GB | Fullest, GB | Lowest battery |
+|---|---|---|---|---|---|---|
+| 18 s | 140 | 7.6 | 7.0 | 5.4 | 6.7 | 69 % |
+| 19 s | 133 | 7.2 | 7.0 | 1.8 | 3.0 | 69 % |
+| 20 s | 126 | 6.8 | 7.0 | 0.0 | 1.0 | 69 % |
+| 21 s | 120 | 6.5 | 7.0 | 0.0 | 0.9 | 69 % |
+| 22 s | 115 | 6.2 | 7.0 | 0.0 | 0.9 | 69 % |
+| 25 s | 101 | 5.5 | 7.0 | 0.0 | 0.7 | 69 % |
+
+"Left on board" is the lowest level of the last day. No run lost a photo in ten
+days, but at 19 s and 18 s the store never empties again and fills up later.
+
+- **The balance is at 19.6 s.** 20 s is the shortest whole number that works, with 2 % to spare.
+- **25 s is the recommended interval**: the stations could take 28 % more than it makes.
+  `CubeSat::StoreEmpties` checks that the store empties every day at 25 s.
+
+What moves the balance:
+
+| Change | Balance |
+|---|---|
+| 30 % of the photos dropped as cloudy, not 50 % | 27.4 s |
+| 70 % dropped | 11.7 s |
+| The first 60 s of every contact lost to set-up | 20.6 s |
+| Without Inuvik | 26.9 s |
+| Without Troll | 29.3 s |
+| Without Svalbard | 30.9 s |
+
+The three without a station were flown for five days; the cloud and set-up rows
+are worked out from the flights. Fly such a study at 1000x or slower: coarse
+steps lengthen the passes, and at 6000x the stations seem to take 5 % more, at
+10 000x 10 % more.
+
 ## Ground link
 
 Three real sites that serve polar orbits:
@@ -301,6 +337,10 @@ Check that the files parse, without a window:
 
 ## Tests
 
+The tests need a LunCoSim newer than the nightly build of 22 December 2026,
+02:58 UTC. In that build passes start and end up to two minutes off, and the
+CubeSat turns when the speed changes.
+
 `luncosim test-twin --twin .` runs the Twin's `[verification]` cases, each in
 its own process, headless, most of them at 1000x. Each checks the models while they run
 together in the twin, and names the value it saw:
@@ -338,6 +378,9 @@ together in the twin, and names the value it saw:
   differ by 1 m at most. Measured: 7 km apart after a day and 27 km after a week
   with J2; 124 km after a week against GMAT with all forces.
   `tools/gmat/README.md` has the results and the scripts.
+- `CubeSat::StoreEmpties` flies four days with a photo every 25 s: the store must
+  empty every day. Then two days at 18 s, where it must not, though no photo is
+  lost yet.
 - `CubeSat::FirstOrbitLesson` starts the lesson below, presses its buttons, one
   of them out of turn, and checks that every step waits for its own cause.
 

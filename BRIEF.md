@@ -59,6 +59,7 @@ read the limits from there, so a limit is changed in one place.
 | CS-015 | Only the magnetorquers and outside torques change the momentum the wheels hold | wheels |
 | CS-016 | The energy, heat, photos and data of an orbit are the same at every time rate up to 34 000x, within the length of a step | rates agree |
 | CS-017 | The orbit stays within 10 km plus 4 km a day of NASA's GMAT for seven days, and within 1 m without J2; passes and shadow agree within 30 s and 15 s | GMAT |
+| CS-018 | The store drops below 100 MB on every day, at 25 s | store empties |
 
 Run them with `luncosim test-twin --twin .`, or open **Editor > SysML
 Requirements** in LunCoSim and press **Run mapped**.

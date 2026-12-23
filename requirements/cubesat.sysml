@@ -69,6 +69,7 @@ package CubeSat {
     constraint def DownlinkMargin { in capacityMBDay : Real; in madeMBDay : Real; madeMBDay > 0.0 and capacityMBDay > madeMBDay; }
     constraint def NothingLost { in lostMB : Real; lostMB >= 0.0 and lostMB <= 0.5; }
     constraint def StoreBounded { in storagePercent : Real; storagePercent >= 0.0 and storagePercent <= 100.1; }
+    constraint def StoreEmptied { in highestDailyLowMB : Real; highestDailyLowMB >= 0.0 and highestDailyLowMB <= 100.0; }
 
     requirement def LocalTime {
         doc /* Over one day the orbit's descending node shall stay between 10:15 and 10:45 mean local solar time. Rationale: the same lighting in every photo. Verification: test, one simulated day. */
@@ -113,6 +114,10 @@ package CubeSat {
     requirement def StorageLimit {
         doc /* With one photo every 5 s, more than the stations can receive, the stored data shall stay within the 8 GB store. Rationale: overload is handled by dropping photos, not by corrupting the store. Verification: test. */
         require StoreBounded;
+    }
+    requirement def StoreEmptiesDaily {
+        doc /* With one photo every 25 s, the store shall drop below 100 MB on every day. Rationale: a store that empties a little less each day loses photos only after weeks, which a one-day test misses. Verification: test over four days. */
+        require StoreEmptied;
     }
 
     requirement def ModelsAtEveryRate {
@@ -160,6 +165,7 @@ package CubeSat {
     requirement <'CS-015'> momentumKept : MomentumKept { subject design : Mission; }
     requirement <'CS-016'> budgetsAtEveryRate : BudgetsAtEveryRate { subject design : Mission; }
     requirement <'CS-017'> orbitMatchesGmat : OrbitMatchesGmat { subject design : Mission; }
+    requirement <'CS-018'> storeEmptiesDaily : StoreEmptiesDaily { subject design : Mission; }
 
     satisfy localTime by mission;
     satisfy lifetime by mission;
@@ -178,6 +184,7 @@ package CubeSat {
     satisfy momentumKept by mission;
     satisfy budgetsAtEveryRate by mission;
     satisfy orbitMatchesGmat by mission;
+    satisfy storeEmptiesDaily by mission;
 
     verification def MissionMatchesDesign {
         subject design : Mission;
@@ -229,6 +236,10 @@ package CubeSat {
         subject design : Mission;
         objective { verify orbitMatchesGmat; }
     }
+    verification def StoreEmpties {
+        subject design : Mission;
+        objective { verify storeEmptiesDaily; }
+    }
 
     // The limits are this study's own design choices, explained in BRIEF.md.
     part study : EvidenceSource {
@@ -246,6 +257,7 @@ package CubeSat {
     part evidenceDownlinkCapacity : RequirementEvidence { ref targetRequirement = downlinkCapacity; ref sources = (study); }
     part evidenceDataKept : RequirementEvidence { ref targetRequirement = dataKept; ref sources = (study); }
     part evidenceStorageLimit : RequirementEvidence { ref targetRequirement = storageLimit; ref sources = (study); }
+    part evidenceStoreEmptiesDaily : RequirementEvidence { ref targetRequirement = storeEmptiesDaily; ref sources = (study); }
     part evidenceModelsAtEveryRate : RequirementEvidence { ref targetRequirement = modelsAtEveryRate; ref sources = (study); }
     part evidenceLessonFollowsLearner : RequirementEvidence { ref targetRequirement = lessonFollowsLearner; ref sources = (study); }
     part evidenceBudgetsAtEveryRate : RequirementEvidence { ref targetRequirement = budgetsAtEveryRate; ref sources = (study); }
