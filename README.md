@@ -29,7 +29,7 @@ You need two things: the LunCoSim program and this folder.
    when everything is loaded.
 
 **It does not start, or parts are missing?** Your LunCoSim is older than this
-twin. Nightly builds up to 21 December 2026, 08:07 UTC, are too old: install the
+twin. Nightly builds from before 23 December 2026 are too old: install the
 newest one.
 
 **First steps.** Choose **Scenarios > Tutorials > CubeSat > First orbit** for a
@@ -57,7 +57,9 @@ reaction wheels turn the body there, at 2 deg/s at most, and the Body follows th
 much orbit time a step covers, the views, the attitude modes, the photo interval, photos this orbit and in all,
 and the power: light, the Sun's angle to the panels' normal, solar power,
 power used, the battery, its voltage and current, its lowest value
-so far and a 20-minute chart with the 20 % limit.
+so far and a 20-minute chart with the 20 % limit. Turn the wheel at the right
+edge of a chart to see the last few orbits, drag to move back in time, and
+double-click to see all of it again.
 
 | Button | Effect |
 |---|---|
