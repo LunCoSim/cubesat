@@ -64,7 +64,7 @@ double-click to see all of it again.
 | Button | Effect |
 |---|---|
 | 1x ... 1000x | speed of the orbit; it starts at 16x, one orbit in 6 minutes; at 1000x one orbit takes 6 s |
-| CubeSat / Whole Earth | fly with the CubeSat, or orbit Earth from 20 000 km: drag to turn, scroll to zoom; the CubeSat is the ringed dot on its orbit |
+| CubeSat / Whole Earth | fly with the CubeSat, or look at the whole Earth from about 42 000 km up: drag to turn, scroll to zoom; the CubeSat is the ringed dot on its orbit |
 | Camera to Earth / Panels to Sun | nadir pointing, or the panels to the Sun |
 | 5 s / 10 s / 30 s / 60 s | time between photos on the day side; at 5 s the payload makes four times what the stations can take |
 

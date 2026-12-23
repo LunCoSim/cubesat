@@ -141,7 +141,7 @@ fn follow() {
 }
 
 // The whole Earth, the orbit line and the CubeSat as a dot. The avatar starts
-// where EarthCam is, 20 000 km out, and orbits Earth from there: the mouse
+// where EarthCam is and moves out until Earth fits, about 42 000 km up: the mouse
 // turns the view, the wheel zooms in to the CubeSat's height or out past the Moon.
 fn earth_view() {
     check("Earth view", cmd("MoveAvatarToCamera", #{ camera: find("/CubeSatLeo/EarthCam") }));
