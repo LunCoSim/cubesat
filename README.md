@@ -81,8 +81,8 @@ view, data on board and on the ground, and data lost to a full store.
 | Orbit and Sun | period, perigee and apogee heights, LTDN (mean local solar time at the descending node, how sun-synchronous orbits are quoted), beta angle (the Sun above the orbit plane) and the minutes of eclipse per orbit |
 | Drag | orbit decay per day and the lifetime it gives, at mean solar activity |
 
-These are the quantities flight dynamics tools (STK, GMAT, FreeFlyer, NASA
-Eyes) put on screen first.
+GMAT and FreeFlyer report the same kinds of quantities. Unlike them, the twin has
+no 2D ground track map, no camera footprint and no list of passes.
 
 **Stations** (left), with thermal and attitude: elevation and link rate at
 Svalbard, Troll and Inuvik, the pass under way (station and m:ss) or the length
@@ -234,10 +234,11 @@ kernel works out which of them see the CubeSat above 5 deg, and how far it is.
 To add a station, reference another file under `/CubeSatLeo/GroundStations`:
 the links, passes, radio and data budget then include it.
 
-On the globe each one is a blue dot with its name. While a station sees the
-CubeSat, a green line joins them and the dot turns green. Settings,
-Communication lines, hides the lines. The antennas and rates in the model are
-typical values, not a quote from these operators.
+On the globe each one is a blue dot with its name, green while the station sees
+the CubeSat. A green line joins the CubeSat and the station it sends to: the
+nearest of those that see it. Settings, Communication lines, hides the line. The
+antennas and rates in the model are typical values, not a quote from these
+operators.
 
 `CubeSatDownlink.mo` turns the distance to the nearest station in view into an
 S-band link budget: 1 W through a 6.5 dBi patch on the camera side, free-space and
@@ -337,8 +338,8 @@ Check that the files parse, without a window:
 
 ## Tests
 
-The tests need a LunCoSim newer than the nightly build of 22 December 2026,
-02:58 UTC. In that build passes start and end up to two minutes off, and the
+The tests need the LunCoSim nightly build of 23 December 2026, 01:55 UTC, or a
+newer one. In older builds passes start and end up to two minutes off, and the
 CubeSat turns when the speed changes.
 
 `luncosim test-twin --twin .` runs the Twin's `[verification]` cases, each in

@@ -321,6 +321,9 @@ def Xform "CubeSatLeo" (
                         # All the way to the station: at most 2700 km at 5 degrees.
                         custom float lunco:param:nearM = 5000000
                         custom float lunco:param:showDown = 0
+                        # Only to the nearest station in view: the one the radio
+                        # sends to. Another that sees the CubeSat just turns green.
+                        custom float lunco:param:mode = 1
                     }
                 }
             }
